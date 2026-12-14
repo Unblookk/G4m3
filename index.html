@@ -847,6 +847,8 @@
     // allows about one message every 15 seconds.
     const API = "https://text.pollinations.ai/openai";
     const MODEL = "openai";
+    // Models tried, in order, when a message has pictures.
+    const VISION_MODELS = ["openai", "openai-large", "gemini"];
     const GAP_MS = 15500;
     const SYSTEM = [
       "You are G4M3 AI, a brilliant, patient tutor and assistant built into the G4M3 website.",
@@ -974,7 +976,8 @@
       const node = el("div", { class: "msg bot" + (m.error ? " err" : "") },
         el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"),
         m.math ? mathCard(m.math) : null,
-        m.content ? render(m.content) : null);
+        m.content ? render(m.content) : null,
+        m.note ? el("p", { class: "wait", style: "margin-top:4px", text: m.note }) : null);
       const isLast = i === c.messages.length - 1;
       const tools = el("div", { class: "tools" });
       const copy = el("button", { type: "button", text: "Copy" });
@@ -1010,7 +1013,7 @@
       s = s.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√\(/g, "sqrt(").replace(/π/g, "pi");
       const lower = s.toLowerCase();
       const words = lower.replace(/sqrt|sin|cos|tan|log|ln|exp|abs|pi|asin|acos|atan|sec|csc|cot/g, "").match(/[a-z]{3,}/g) || [];
-      const KEY = /^(solve|find|calculate|compute|evaluate|simplify|what|is|the|of|for|and|derivative|differentiate|integrate|integral|expand|factor|factorise|factorize|value|equation|equals|answer|please|whats|x|y|respect|to|with|d|dx)$/;
+      const KEY = /^(solve|find|calculate|compute|evaluate|simplify|what|is|the|of|for|and|derivative|differentiate|integrate|integral|expand|factor|factorise|factorize|value|equation|equals|answer|please|whats|x|y|respect|to|with|d|dx|dy|dz|dt|from)$/;
       if (words.some(w => !KEY.test(w))) return null;          // looks like a normal sentence, leave it to the AI
       let op = "solve";
       if (/derivative|differentiate|d\/dx/.test(lower)) op = "diff";
@@ -1019,6 +1022,11 @@
       else if (/\bexpand\b/.test(lower)) op = "expand";
       else if (/\bsimplify\b/.test(lower)) op = "simplify";
       let varName = (lower.match(/(?:for|respect to|d\/d)\s*([a-z])\b/) || [])[1];
+      let bounds = null;
+      const fm = s.match(/\bfrom\s+(.+?)\s+to\s+(.+?)\s*$/i);
+      if (fm && op === "int") { bounds = [fm[1].trim(), fm[2].trim().replace(/[.?]+$/, "")]; s = s.slice(0, fm.index) + " "; }
+      const dv = s.match(/\bd([a-z])\s*$/i);
+      if (op === "int" && dv) { varName = varName || dv[1].toLowerCase(); s = s.slice(0, dv.index) + " "; }
       let expr = s
         .replace(/d\/d[a-z]/gi, " ")
         .replace(/\b(with respect to|respect to)\s*[a-z]\b/gi, " ")
@@ -1026,7 +1034,7 @@
         .replace(/\b(please|solve|find|calculate|compute|evaluate|simplify|what's|whats|what|is|the|of|derivative|differentiate|integrate|integral|expand|factorise|factorize|factor|value|equation|answer|dx)\b/gi, " ")
         .replace(/[?:]/g, " ").replace(/\s+/g, " ").trim().replace(/[.,;]+$/, "");
       if (!expr || !/[0-9a-z]/i.test(expr)) return null;
-      const clean = t => t.replace(/\\mathrm\{(sin|cos|tan|log|ln|exp|sec|csc|cot|asin|acos|atan)\}/g, "\\$1")
+      const clean = t => t.replace(/\\mathrm\{log\}/g, "\\ln").replace(/\\mathrm\{(sin|cos|tan|ln|exp|sec|csc|cot|asin|acos|atan)\}/g, "\\$1")
         .replace(/(\d) \\cdot (?=[a-zA-Z\\(])/g, "$1").replace(/ \\cdot (?=\\left\()/g, "");
       const tex = t => { try { return clean(nerdamer(t).toTeX()); } catch (e) { return String(t); } };
       // exact roots for polynomials up to degree 2, rational roots for higher degrees, numeric for the rest
@@ -1073,6 +1081,14 @@
         const vars = nerdamer(e).variables();
         const v = varName || (vars.includes("x") ? "x" : vars[0]);
         if (op === "diff" && v) return { kind: "Derivative", input: `\\frac{d}{d${v}}\\left(${tex(e)}\\right)`, out: tex(nerdamer.diff(e, v).toString()) };
+        if (op === "int" && v && bounds) {
+          const F = nerdamer.integrate(e, v).toString();
+          let exact;
+          if (/integrate/.test(F)) exact = nerdamer.defint(e, bounds[0], bounds[1], v).toString();
+          else exact = nerdamer(F, { [v]: bounds[1] }).subtract(nerdamer(F, { [v]: bounds[0] })).toString();
+          let num = null; try { num = +Number(nerdamer(exact).evaluate().text("decimals")).toFixed(8); } catch (er) {}
+          return { kind: "Definite integral", input: `\\int_{${tex(bounds[0])}}^{${tex(bounds[1])}} ${tex(e)}\\,d${v}`, out: tex(exact) + (num != null && isFinite(num) && String(num) !== exact ? ` \\approx ${num}` : "") };
+        }
         if (op === "int" && v) return { kind: "Integral", input: `\\int ${tex(e)}\\,d${v}`, out: tex(nerdamer.integrate(e, v).toString()) + " + C" };
         if (op === "factor") return { kind: "Factored", input: tex(e), out: tex(nerdamer.factor(e).toString()) };
         if (op === "expand") return { kind: "Expanded", input: tex(e), out: tex(nerdamer.expand(e).toString()) };
@@ -1110,20 +1126,20 @@
       return t.replace(/\n+-{3,}\s*\n[\s\S]*?(pollinations|sponsor|powered by|ad\b)[\s\S]*$/i, "")
               .replace(/^.*(pollinations\.ai|🌸 Ad 🌸|Sponsor).*$/gim, "").trim();
     }
-    async function ask(c, botNode, mathResult, ocrText, withImages = true) {
+    async function ask(c, botNode, mathResult, ocrText, withImages = true, model = MODEL) {
       const src = c.messages.filter(m => !m.error && (m.content || m.role === "user"));
       const lastUserIdx = src.map(m => m.role).lastIndexOf("user");
       const msgs = src.map((m, i) => {
-        let text = m.content || (m.images && m.images.length ? "Solve the problem in this picture." : "");
+        let text = m.content || (m.images && m.images.length ? (withImages ? "Solve the problem in this picture." : "Solve the problem from my picture.") : "");
         if (i === lastUserIdx) {
-          if (ocrText) text += `\n\n[Text read from the picture by OCR, may contain mistakes:\n${ocrText}]`;
+          if (ocrText) text += `\n\n[The picture could not be sent, so here is the text read from it by OCR. It may have small mistakes, such as missing exponents or symbols: fix obvious ones and solve the problem.\n${ocrText}]`;
           if (mathResult) text += `\n\n[Math engine result: ${mathResult.kind}: ${mathResult.out}${mathResult.approx ? " (" + mathResult.approx + ")" : ""}]`;
         }
         const pics = withImages && m.role === "user" && m.images && m.images.length && i >= lastUserIdx - 2 ? m.images : [];
         if (!pics.length) return { role: m.role, content: text };
         return { role: m.role, content: [{ type: "text", text }, ...pics.map(url => ({ type: "image_url", image_url: { url } }))] };
       });
-      const body = { model: MODEL, messages: [{ role: "system", content: SYSTEM }, ...msgs], stream: true, private: true, referrer: "g4m3" };
+      const body = { model, messages: [{ role: "system", content: SYSTEM }, ...msgs], stream: true, private: true, referrer: "g4m3" };
       const scroll = $("aiScroll");
       let text = "", pending = false;
       const paint = () => {
@@ -1156,7 +1172,9 @@
         if (res.status === 429 || res.status === 503) { lastCall = Date.now(); continue; }
         if (!res.ok) {
           let detail = ""; try { detail = (await res.text()).slice(0, 200); } catch (e) {}
-          throw new Error(`The AI service answered with error ${res.status}${detail ? ": " + detail : ""}`);
+          const err = new Error(`The AI service answered with error ${res.status}${detail ? ": " + detail : ""}`);
+          err.status = res.status;
+          throw err;
         }
         const type = res.headers.get("content-type") || "";
         if (!type.includes("event-stream") || !res.body) {
@@ -1200,33 +1218,48 @@
       thread.append(botNode);
       const last = c.messages[c.messages.length - 1];
       await loadLibs();
-      let mathResult = null, ocrText = "";
+      let mathResult = null;
       try { mathResult = userMsg && userMsg.content ? mathEngine(userMsg.content) : null; } catch (e) {}
       const hasPics = !!(userMsg && userMsg.images && userMsg.images.length);
-      if (hasPics) {
-        const status = el("div", { class: "md" }, el("span", { class: "wait", text: "Reading the picture..." }));
-        botNode.append(status);
-        $("aiScroll").scrollTop = $("aiScroll").scrollHeight;
-        const ocr = await readImages(userMsg.images, controller.signal);
-        status.remove();
-        ocrText = ocr.text;
-        if (!mathResult) {
-          for (const line of ocr.lines) {
-            if (!/=|\^|\d\s*[-+*/]\s*\d|derivative|integr|factor|simplify/i.test(line)) continue;
-            try { const r = mathEngine(line); if (r) { mathResult = { ...r, kind: r.kind + " (read from your picture, check it matches)" }; break; } } catch (e) {}
-          }
-        }
-      }
       if (mathResult) { last.math = mathResult; botNode.append(mathCard(mathResult)); }
       botNode.append(el("div", { class: "md" }, el("span", { class: "thinking" }, el("span"), el("span"), el("span"))));
       $("aiScroll").scrollTop = $("aiScroll").scrollHeight;
+
+      // start reading the picture's text in the background, in case the AI can't take the picture
+      const ocrJob = hasPics ? readImages(userMsg.images, controller.signal) : null;
+
       try {
-        let text;
-        try { text = await ask(c, botNode, mathResult, ocrText, true); }
-        catch (e) {
-          // if the AI can't take pictures right now, send the text read from the picture instead
-          if (!hasPics || (e && e.name === "AbortError") || !ocrText) throw e;
-          text = await ask(c, botNode, mathResult, ocrText, false);
+        let text = null, visionErr = null;
+        if (hasPics) {
+          for (const model of VISION_MODELS) {
+            try { text = await ask(c, botNode, mathResult, "", true, model); visionErr = null; break; }
+            catch (e) {
+              if (e && e.name === "AbortError") throw e;
+              visionErr = e;
+              if (!(e.status >= 400 && e.status < 500)) break;   // only try another model when this one refused
+            }
+          }
+          if (text === null) {
+            const ocr = await ocrJob;
+            const why = visionErr ? (visionErr.status ? "error " + visionErr.status : "no connection") : "unknown reason";
+            if (ocr.text && ocr.conf >= 55) {
+              if (!mathResult) {
+                for (const line of ocr.lines) {
+                  if (!/=|\^|\d\s*[-+*/]\s*\d|derivative|integr|factor|simplify/i.test(line)) continue;
+                  try { const r = mathEngine(line); if (r) { mathResult = { ...r, kind: r.kind + " (read from your picture, check it matches)" }; break; } } catch (e) {}
+                }
+                if (mathResult) { last.math = mathResult; botNode.querySelector(".md").before(mathCard(mathResult)); }
+              }
+              text = await ask(c, botNode, mathResult, ocr.text, false);
+              last.note = `The free AI couldn't look at the picture directly (${why}), so it worked from the text read out of the picture. If the answer looks off, type the problem in.`;
+            } else {
+              last.error = true;
+              last.content = `I couldn't read this picture. The free AI wouldn't take it (${why}), and the backup text reader couldn't make out the math. Try a closer crop of just the problem, or type it in, for example \`integral of 5/z dz from 1 to 2\`.`;
+              busy = false; controller = null; save(); renderAll(); return;
+            }
+          }
+        } else {
+          text = await ask(c, botNode, mathResult, "", false);
         }
         last.content = text || (mathResult ? "" : "No answer came back. Press **Try again**.");
         if (!text && !mathResult) last.error = true;
@@ -1248,7 +1281,7 @@
 
     // ---- pictures ----
     let attachments = [];
-    function shrink(img, maxSide = 1600) {
+    function shrink(img, maxSide = 1280) {
       const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
       const k = Math.min(1, maxSide / Math.max(w, h));
       const cv2 = document.createElement("canvas");
@@ -1256,7 +1289,7 @@
       const g = cv2.getContext("2d");
       g.fillStyle = "#fff"; g.fillRect(0, 0, cv2.width, cv2.height);
       g.drawImage(img, 0, 0, cv2.width, cv2.height);
-      return cv2.toDataURL("image/jpeg", 0.86);
+      return cv2.toDataURL("image/jpeg", 0.85);
     }
     function fileToData(file) {
       return new Promise((res, rej) => {
@@ -1288,19 +1321,61 @@
       document.body.append(z);
     }
     let ocrWorker = null;
+    function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+    // make the picture easy for the text reader: bigger, black text on white, sharp edges
+    async function prepForOcr(src) {
+      const im = await loadImg(src);
+      const w0 = im.naturalWidth, h0 = im.naturalHeight;
+      const k = Math.max(1, Math.min(3, 2400 / Math.max(w0, h0)));
+      const w = Math.round(w0 * k), h = Math.round(h0 * k);
+      const cv3 = document.createElement("canvas"); cv3.width = w; cv3.height = h;
+      const g = cv3.getContext("2d", { willReadFrequently: true });
+      g.imageSmoothingQuality = "high";
+      g.drawImage(im, 0, 0, w, h);
+      const img = g.getImageData(0, 0, w, h), d = img.data;
+      const hist = new Array(256).fill(0);
+      for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = y; hist[y]++; }
+      // Otsu threshold
+      const total = w * h; let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let sumB = 0, wB = 0, best = 0, thr = 128;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t]; if (!wB) continue; const wF = total - wB; if (!wF) break;
+        sumB += t * hist[t]; const mB = sumB / wB, mF = (sum - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF); if (between > best) { best = between; thr = t; }
+      }
+      let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < thr) dark++;
+      const invert = dark > total / 2;   // light text on a dark background
+      for (let i = 0; i < d.length; i += 4) {
+        let on = d[i] < thr; if (invert) on = !on;
+        const v = on ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      // white margin helps the reader find the text
+      const out = document.createElement("canvas"); out.width = w + 40; out.height = h + 40;
+      const og = out.getContext("2d"); og.fillStyle = "#fff"; og.fillRect(0, 0, out.width, out.height); og.drawImage(cv3, 20, 20);
+      return out;
+    }
     async function readImages(images, signal) {
-      const out = { text: "", lines: [] };
+      const out = { text: "", lines: [], conf: 0 };
       if (!window.Tesseract) return out;
       try {
-        if (!ocrWorker) ocrWorker = await Tesseract.createWorker("eng");
+        if (!ocrWorker) {
+          ocrWorker = await Tesseract.createWorker("eng");
+          try { await ocrWorker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" }); } catch (e) {}
+        }
+        const confs = [];
         for (const src of images) {
           if (signal && signal.aborted) break;
-          const { data } = await ocrWorker.recognize(src);
+          let input = src;
+          try { input = await prepForOcr(src); } catch (e) {}
+          const { data } = await ocrWorker.recognize(input);
           if (data && data.text) {
             out.text += data.text.trim() + "\n";
+            if (typeof data.confidence === "number") confs.push(data.confidence);
             out.lines.push(...(data.lines || []).filter(l => l.confidence > 70).map(l => l.text.trim()).filter(Boolean));
           }
         }
+        out.conf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0;
       } catch (e) {}
       out.text = out.text.trim().slice(0, 4000);
       return out;
