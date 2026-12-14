@@ -61,10 +61,14 @@
 <script>
   // ------------------------------------------------------------------
   // GAME LIST
-  // Each game goes in its own folder inside games/, with an index.html.
-  // Example: games/2048/index.html  ->  { name: "2048", folder: "2048" }
-  // Optional: put a thumb.png in the game's folder to show a picture.
-  // If your repo is public, new folders also show up automatically.
+  // Games in games/ show up automatically (the repo must be public).
+  // A game can be a single file:  games/Name.html
+  // or a folder:                  games/name/index.html
+  // Pictures (optional): games/thumbs/Name.png for single files,
+  //                      games/name/thumb.png for folders.
+  // You only need this list to rename a game or if auto-detect fails:
+  //   { name: "Nice Name", file: "file name.html" },
+  //   { name: "Nice Name", folder: "folder-name" },
   // ------------------------------------------------------------------
   const GAMES = [
     // { name: "2048", folder: "2048" },
@@ -78,24 +82,36 @@
   const searchBox = document.getElementById("search");
   let all = [];
 
-  function prettyName(folder) {
-    return folder.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  function prettyName(name) {
+    return name
+      .replace(/\.html?$/i, "")
+      .replace(/\s*\(\d+\)$/, "")
+      .replace(/^cl(?=[a-zA-Z])/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, c => c.toUpperCase())
+      .trim();
   }
+  // A game can be a folder (games/name/index.html) or a single file (games/name.html)
+  const gamePath = g => g.file ? `${GAMES_DIR}/${encodeURIComponent(g.file)}` : `${GAMES_DIR}/${encodeURIComponent(g.folder)}/index.html`;
+  const thumbPath = g => g.file ? `${GAMES_DIR}/thumbs/${encodeURIComponent(g.file.replace(/\.html?$/i, ""))}.png` : `${GAMES_DIR}/${encodeURIComponent(g.folder)}/thumb.png`;
 
   async function loadGames() {
-    const list = GAMES.map(g => ({ name: g.name || prettyName(g.folder), folder: g.folder }));
+    const list = GAMES.map(g => ({ name: g.name || prettyName(g.folder || g.file), folder: g.folder, file: g.file }));
     try {
-      let dirs = null;
-      try { dirs = JSON.parse(sessionStorage.getItem("g4m3_dirs")); } catch (e) {}
-      if (!dirs) {
+      let items = null;
+      try { items = JSON.parse(sessionStorage.getItem("g4m3_items")); } catch (e) {}
+      if (!items) {
         const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${GAMES_DIR}`);
         if (res.ok) {
-          dirs = (await res.json()).filter(f => f.type === "dir").map(f => f.name);
-          try { sessionStorage.setItem("g4m3_dirs", JSON.stringify(dirs)); } catch (e) {}
+          items = (await res.json())
+            .filter(f => (f.type === "dir" && f.name !== "thumbs") || (f.type === "file" && /\.html?$/i.test(f.name)))
+            .map(f => ({ name: f.name, dir: f.type === "dir" }));
+          try { sessionStorage.setItem("g4m3_items", JSON.stringify(items)); } catch (e) {}
         }
       }
-      (dirs || []).forEach(d => {
-        if (!list.some(g => g.folder === d)) list.push({ name: prettyName(d), folder: d });
+      (items || []).forEach(it => {
+        if (list.some(g => g.folder === it.name || g.file === it.name)) return;
+        list.push(it.dir ? { name: prettyName(it.name), folder: it.name } : { name: prettyName(it.name), file: it.name });
       });
     } catch (e) {}
     all = list.sort((a, b) => a.name.localeCompare(b.name));
@@ -109,8 +125,7 @@
     count.textContent = all.length ? `${shown.length} game${shown.length === 1 ? "" : "s"}` : "";
     if (!all.length) {
       grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No games yet.<br>
-        Put a game folder in <code>games/</code> with an <code>index.html</code> inside it,<br>
-        then add it to the GAMES list in this file.</div>`;
+        Put game .html files (or folders) in <code>games/</code> and they will show up here.</div>`;
       return;
     }
     shown.forEach(g => {
@@ -119,7 +134,7 @@
       const thumb = document.createElement("div");
       thumb.className = "thumb";
       const img = document.createElement("img");
-      img.src = `${GAMES_DIR}/${g.folder}/thumb.png`;
+      img.src = thumbPath(g);
       img.alt = g.name;
       img.onerror = () => { thumb.textContent = g.name; };
       thumb.appendChild(img);
@@ -141,7 +156,7 @@
 
   function openGame(g) {
     document.getElementById("title").textContent = g.name;
-    document.getElementById("frame").src = `${GAMES_DIR}/${g.folder}/index.html`;
+    document.getElementById("frame").src = gamePath(g);
     document.getElementById("player").classList.add("open");
   }
   function reloadGame() {
