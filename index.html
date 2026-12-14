@@ -788,6 +788,89 @@
     .totop { display: none; }
   }
 
+  /* ---------- more menu ---------- */
+  .nav-more { position: relative; }
+  .nav-more > button { background: none; border: 0; cursor: pointer; color: var(--g4); font: 700 15px var(--font); padding: 8px 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-more > button:hover { color: var(--white); }
+  .nav-more > button[aria-current="page"] { background: var(--white); color: var(--black); }
+  .nav-more > button svg { width: 14px; height: 14px; }
+  .nav-menu { position: absolute; right: 0; top: calc(100% + 8px); background: #111; border: 1px solid var(--g3); border-radius: 14px; padding: 6px; min-width: 190px; box-shadow: 0 20px 50px rgba(0,0,0,.6); z-index: 45; }
+  .nav-menu[hidden] { display: none; }
+  .nav .nav-menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border-radius: 9px; padding: 10px 12px; color: var(--g5); font: 600 14px var(--font); }
+  .nav .nav-menu button:hover, .nav .nav-menu button[aria-current="page"] { background: var(--g2); color: var(--white); }
+  .nav .nav-menu svg { width: 17px; height: 17px; }
+
+  /* ---------- soundboard ---------- */
+  .sb-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .sb-tools .gx-search { flex: 1 1 260px; max-width: 420px; }
+  .sb-vol { display: flex; align-items: center; gap: 10px; color: var(--g4); font-size: 13px; font-weight: 600; }
+  .sb-vol input { width: 120px; }
+  .sb-cats { display: flex; gap: 6px; overflow-x: auto; padding: 18px 0 4px; scrollbar-width: none; }
+  .sb-cats button { flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--g1); color: var(--g5); font: 700 14px var(--font); cursor: pointer; }
+  .sb-cats button:hover { background: var(--g2); color: var(--white); }
+  .sb-cats button[aria-pressed="true"] { background: var(--white); color: var(--black); }
+  .sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+  .pad { position: relative; height: 104px; border-radius: 16px; border: 1px solid var(--g2); background: var(--g1); color: var(--white); cursor: pointer; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font: inherit; overflow: hidden; transition: transform .08s, border-color .15s, background .15s; }
+  .pad:hover { border-color: var(--g3); background: #161616; }
+  .pad:active { transform: scale(.97); }
+  .pad.on { background: var(--white); color: var(--black); border-color: var(--white); }
+  .pad .pn { font-weight: 800; font-size: 15px; line-height: 1.2; padding-right: 24px; }
+  .pad .pc { font-size: 12px; color: var(--g4); font-weight: 600; }
+  .pad.on .pc { color: #555; }
+  .pad .pk { position: absolute; right: 10px; bottom: 10px; font: 700 11px var(--font); color: var(--g4); border: 1px solid var(--g3); border-radius: 5px; padding: 1px 6px; }
+  .pad.on .pk { color: #555; border-color: #bbb; }
+  .sbw { position: relative; }
+  .sbw .pad { width: 100%; }
+  .sbw .ps { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: none; color: var(--g4); cursor: pointer; display: grid; place-items: center; }
+  .sbw .ps:hover { color: var(--white); background: var(--g2); }
+  .sbw .ps.on { color: var(--white); }
+  .sbw .pad.on ~ .ps { color: var(--black); }
+  .sbw .pad.on ~ .ps:hover { background: rgba(0,0,0,.08); }
+  .sbw .ps svg { width: 15px; height: 15px; }
+  .pad .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--black); width: 0; }
+  .sb-mine { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; padding: 16px; border: 1px dashed var(--g3); border-radius: 16px; color: var(--g4); font-size: 14px; }
+  .sb-mine .btn { padding: 9px 16px; font-size: 14px; }
+  .sb-mine .rec { background: #ff5a5a; color: #fff; }
+
+  /* ---------- tv ---------- */
+  .tv-wrap { padding-top: 24px; }
+  .tv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .tv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; margin-top: 18px; align-items: start; }
+  .tv-screen { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--g2); }
+  .tv-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tv-screen .idle { position: absolute; inset: 0; display: grid; place-items: center; color: var(--g4); font-size: 15px; text-align: center; padding: 20px; }
+  .tv-now { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  .tv-now h2 { font-size: 19px; font-weight: 800; line-height: 1.3; }
+  .tv-now .by { color: var(--g4); font-size: 14px; margin-top: 4px; }
+  .tv-ctl { display: flex; gap: 8px; }
+  .tv-ctl .btn { padding: 9px 16px; font-size: 14px; }
+  .tv-guide { background: var(--g1); border: 1px solid var(--g2); border-radius: 16px; overflow: hidden; }
+  .tv-guide h3 { font-size: 13px; color: var(--g4); font-weight: 700; padding: 14px 16px 8px; }
+  .tv-list { max-height: min(70vh, 640px); overflow-y: auto; padding: 0 6px 8px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .tv-ch { display: grid; grid-template-columns: 34px 112px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--white); cursor: pointer; text-align: left; font: inherit; }
+  .tv-ch:hover { background: var(--g2); }
+  .tv-ch[aria-current="true"] { background: var(--white); color: var(--black); }
+  .tv-ch .num { font-weight: 800; font-size: 14px; color: var(--g4); text-align: center; font-variant-numeric: tabular-nums; }
+  .tv-ch[aria-current="true"] .num { color: #555; }
+  .tv-ch .th { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--g2); }
+  .tv-ch .th img { width: 100%; height: 100%; object-fit: cover; }
+  .tv-ch .live { position: absolute; left: 4px; bottom: 4px; background: #cc0000; color: #fff; font: 800 9px var(--font); padding: 1px 4px; border-radius: 3px; }
+  .tv-ch b { display: block; font-size: 13px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tv-ch span { display: block; font-size: 12px; color: var(--g4); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv-ch[aria-current="true"] span { color: #555; }
+  .tv-free { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .tv-free a { display: block; background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 16px; color: var(--white); text-decoration: none; }
+  .tv-free a:hover { border-color: var(--g3); background: #161616; }
+  .tv-free b { display: block; font-size: 16px; }
+  .tv-free span { display: block; color: var(--g4); font-size: 13px; margin-top: 6px; line-height: 1.45; }
+  @media (max-width: 1000px) { .tv-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) {
+    .tv-screen { margin: 0 calc(-1 * var(--pad)); border-radius: 0; border-left: 0; border-right: 0; }
+    .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pad .pk { display: none; }
+    .sb-vol input { width: 90px; }
+  }
+
   @media (max-width: 900px) {
     .feature { grid-template-columns: 1fr; }
     .feature .shot { aspect-ratio: 16 / 9; margin-bottom: 0; }
@@ -821,8 +904,15 @@
     <button type="button" id="navAi">AI</button>
     <button type="button" id="navMu">Music</button>
     <button type="button" id="navVd">YouTube</button>
-    <button type="button" id="navBx">Browser</button>
-    <button type="button" id="navSet" class="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    <button type="button" id="navTv">TV</button>
+    <div class="nav-more">
+      <button type="button" id="navMore" aria-haspopup="true" aria-expanded="false">More <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="nav-menu" id="navMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="navSb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor"/></svg>Soundboard</button>
+        <button type="button" role="menuitem" id="navBx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Browser</button>
+        <button type="button" role="menuitem" id="navSet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Settings</button>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -880,6 +970,12 @@
     </div>
     <div class="shelf" id="shelf"></div>
   </div>
+
+  <!-- SOUNDBOARD -->
+  <div id="sbPage" hidden></div>
+
+  <!-- TV -->
+  <div id="tvPage" hidden></div>
 
   <!-- SETTINGS -->
   <div id="setPage" hidden></div>
@@ -3596,6 +3692,424 @@
     };
   })();
 
+  // ---------- soundboard ----------
+  // Every built-in sound is made live with the Web Audio API (no files to
+  // download). "My sounds" are recordings or uploads kept in this browser.
+  const Soundboard = (() => {
+    const $ = id => document.getElementById(id);
+    let ctx = null, master = null, built = false, cat = "All", recording = null;
+    const playing = new Set();
+    const KEYS = "1234567890qwertyuiopasdfghjklzxcvbnm";
+
+    function ac() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = store.get("g4m3_sb_vol", 0.7);
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4;
+        master.connect(comp); comp.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    // building blocks
+    function env(g, t, a, d, peak) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    }
+    function tone(out, t, f, dur, o = {}) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = o.type || "sine";
+      osc.frequency.setValueAtTime(f, t);
+      if (o.f2) o.lin ? osc.frequency.linearRampToValueAtTime(o.f2, t + (o.glide || dur)) : osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+      if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib; lg.gain.value = o.vibDepth || f * 0.03; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + 0.1); }
+      if (o.hold) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.peak || 0.4, t + (o.a || 0.01)); g.gain.setValueAtTime(o.peak || 0.4, t + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+      else env(g, t, o.a || 0.005, dur, o.peak || 0.4);
+      osc.connect(g); g.connect(o.dest || out);
+      osc.start(t); osc.stop(t + (o.a || 0.005) + dur + 0.05);
+      return osc;
+    }
+    let noiseBuf = null;
+    function noise(out, t, dur, o = {}) {
+      if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const fl = ctx.createBiquadFilter(); fl.type = o.filter || "lowpass"; fl.frequency.setValueAtTime(o.f || 2000, t); fl.Q.value = o.q || 0.7;
+      if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+      const g = ctx.createGain();
+      if (o.hold) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.peak || 0.4, t + (o.a || 0.3)); g.gain.setValueAtTime(o.peak || 0.4, t + dur - (o.r || 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+      else env(g, t, o.a || 0.003, dur, o.peak || 0.4);
+      src.connect(fl); fl.connect(g); g.connect(o.dest || out);
+      src.start(t, Math.random()); src.stop(t + dur + 0.1);
+      return { src, fl, g };
+    }
+    const notes = (out, t, list, dur, o) => list.forEach((f, i) => tone(out, t + i * dur, f, dur * (o && o.len || 0.9), o));
+    const N = n => 440 * Math.pow(2, (n - 69) / 12);   // MIDI note to frequency
+    function piano(out, t, midi) {
+      const f = N(midi);
+      tone(out, t, f, 1.6, { type: "triangle", peak: 0.35, a: 0.004 });
+      tone(out, t, f * 2, 0.8, { type: "sine", peak: 0.12, a: 0.004 });
+      tone(out, t, f * 3, 0.4, { type: "sine", peak: 0.05, a: 0.004 });
+    }
+    // drums
+    const kick = (out, t) => { tone(out, t, 150, 0.45, { f2: 45, peak: 1, glide: 0.25 }); };
+    const snare = (out, t, p = 0.5) => { noise(out, t, 0.2, { filter: "highpass", f: 1200, peak: p }); tone(out, t, 190, 0.12, { type: "triangle", peak: p * 0.6 }); };
+    const hat = (out, t, d = 0.06, p = 0.25) => noise(out, t, d, { filter: "highpass", f: 7000, peak: p });
+    const clap = (out, t) => { [0, 0.012, 0.024, 0.036].forEach((k, i) => noise(out, t + k, i === 3 ? 0.2 : 0.02, { filter: "bandpass", f: 1500, q: 1.2, peak: 0.6 })); };
+    const tom = (out, t, f) => tone(out, t, f, 0.4, { f2: f * 0.55, peak: 0.8, glide: 0.3 });
+    const crash = (out, t, d = 1.6) => noise(out, t, d, { filter: "highpass", f: 4500, peak: 0.35 });
+
+    // ambient loops get a length; one-shots end on their own
+    const S = [
+      // Game
+      ["Coin", "Game", (o, t) => { tone(o, t, 988, 0.08, { type: "square", peak: 0.25 }); tone(o, t + 0.08, 1319, 0.35, { type: "square", peak: 0.25 }); }, 0.5],
+      ["Jump", "Game", (o, t) => tone(o, t, 260, 0.22, { type: "square", f2: 720, peak: 0.25 }), 0.3],
+      ["Laser", "Game", (o, t) => tone(o, t, 1800, 0.25, { type: "sawtooth", f2: 140, peak: 0.25 }), 0.3],
+      ["Pew pew", "Game", (o, t) => [0, 0.14, 0.28].forEach(k => tone(o, t + k, 1400, 0.12, { type: "square", f2: 300, peak: 0.2 })), 0.45],
+      ["Power up", "Game", (o, t) => notes(o, t, [N(60), N(64), N(67), N(72), N(76), N(79), N(84)], 0.06, { type: "square", peak: 0.2 }), 0.5],
+      ["Level up", "Game", (o, t) => { notes(o, t, [N(67), N(72), N(76)], 0.12, { type: "square", peak: 0.22 }); tone(o, t + 0.36, N(79), 0.6, { type: "square", peak: 0.22 }); }, 1],
+      ["Game over", "Game", (o, t) => notes(o, t, [N(67), N(66), N(65), N(64)], 0.38, { type: "triangle", peak: 0.35, vib: 6, len: 1.1 }), 1.7],
+      ["Explosion", "Game", (o, t) => { noise(o, t, 1.4, { f: 1600, f2: 80, peak: 0.9 }); tone(o, t, 90, 0.9, { f2: 30, peak: 0.7 }); }, 1.5],
+      ["Hit", "Game", (o, t) => { noise(o, t, 0.12, { f: 3000, f2: 400, peak: 0.6 }); tone(o, t, 220, 0.1, { type: "square", f2: 80, peak: 0.3 }); }, 0.2],
+      ["Pickup", "Game", (o, t) => { tone(o, t, 660, 0.06, { type: "square", peak: 0.2 }); tone(o, t + 0.06, 990, 0.12, { type: "square", peak: 0.2 }); }, 0.2],
+      ["Bounce", "Game", (o, t) => tone(o, t, 180, 0.3, { type: "sine", f2: 520, peak: 0.5, glide: 0.1 }), 0.35],
+      ["Teleport", "Game", (o, t) => tone(o, t, 200, 0.7, { type: "sine", f2: 2400, peak: 0.3, vib: 30, vibDepth: 120 }), 0.75],
+      ["Shield", "Game", (o, t) => { tone(o, t, 330, 0.8, { type: "sawtooth", peak: 0.12, vib: 12 }); tone(o, t, 495, 0.8, { type: "sine", peak: 0.15 }); }, 0.85],
+      ["Menu select", "Game", (o, t) => tone(o, t, 1200, 0.05, { type: "square", peak: 0.18 }), 0.1],
+      ["Error", "Game", (o, t) => { tone(o, t, 150, 0.12, { type: "square", peak: 0.25 }); tone(o, t + 0.15, 110, 0.25, { type: "square", peak: 0.25 }); }, 0.45],
+      // Alerts
+      ["Beep", "Alerts", (o, t) => tone(o, t, 1000, 0.25, { type: "sine", hold: true, peak: 0.35 }), 0.3],
+      ["Ding", "Alerts", (o, t) => { tone(o, t, 1320, 1.8, { peak: 0.4 }); tone(o, t, 2640, 0.9, { peak: 0.12 }); }, 1.9],
+      ["Doorbell", "Alerts", (o, t) => { tone(o, t, N(76), 1.1, { peak: 0.4, type: "triangle" }); tone(o, t + 0.55, N(72), 1.5, { peak: 0.4, type: "triangle" }); }, 2.1],
+      ["Notification", "Alerts", (o, t) => { tone(o, t, N(84), 0.25, { peak: 0.3 }); tone(o, t + 0.12, N(88), 0.5, { peak: 0.3 }); }, 0.7],
+      ["Success", "Alerts", (o, t) => notes(o, t, [N(72), N(76), N(79), N(84)], 0.1, { type: "triangle", peak: 0.3, len: 3 }), 0.9],
+      ["Buzzer", "Alerts", (o, t) => { tone(o, t, 110, 0.9, { type: "sawtooth", hold: true, peak: 0.3 }); tone(o, t, 116, 0.9, { type: "square", hold: true, peak: 0.15 }); }, 0.95],
+      ["Wrong answer", "Alerts", (o, t) => { tone(o, t, 180, 0.35, { type: "sawtooth", hold: true, peak: 0.3 }); tone(o, t + 0.4, 140, 0.6, { type: "sawtooth", hold: true, peak: 0.3 }); }, 1.05],
+      ["Correct", "Alerts", (o, t) => { tone(o, t, N(83), 0.12, { type: "square", peak: 0.18 }); tone(o, t + 0.12, N(88), 0.5, { type: "square", peak: 0.18 }); }, 0.65],
+      ["Alarm", "Alerts", (o, t) => { for (let i = 0; i < 8; i++) tone(o, t + i * 0.25, i % 2 ? 660 : 880, 0.22, { type: "square", hold: true, peak: 0.2 }); }, 2],
+      ["Siren", "Alerts", (o, t) => { const s = tone(o, t, 600, 3, { type: "sawtooth", hold: true, peak: 0.18 }); for (let i = 0; i < 3; i++) { s.frequency.linearRampToValueAtTime(1200, t + i + 0.5); s.frequency.linearRampToValueAtTime(600, t + i + 1); } }, 3],
+      ["Countdown", "Alerts", (o, t) => { [0, 1, 2].forEach(k => tone(o, t + k, 880, 0.15, { hold: true, peak: 0.3 })); tone(o, t + 3, 1760, 0.7, { hold: true, peak: 0.3 }); }, 3.8],
+      ["Phone ring", "Alerts", (o, t) => { for (let r = 0; r < 2; r++) for (let i = 0; i < 20; i++) { tone(o, t + r * 1.6 + i * 0.05, 440, 0.04, { peak: 0.15, hold: true }); tone(o, t + r * 1.6 + i * 0.05, 480, 0.04, { peak: 0.15, hold: true }); } }, 3.2],
+      ["Microwave done", "Alerts", (o, t) => [0, 0.5, 1].forEach(k => tone(o, t + k, 1800, 0.3, { hold: true, peak: 0.25 })), 1.4],
+      // Funny
+      ["Air horn", "Funny", (o, t) => [[0, 0.25], [0.35, 0.25], [0.7, 1.1]].forEach(([k, d]) => [466, 470, 932, 698].forEach((f, i) => tone(o, t + k, f, d, { type: "sawtooth", hold: true, peak: i > 1 ? 0.07 : 0.14, a: 0.02 }))), 1.9],
+      ["Sad trombone", "Funny", (o, t) => { [N(58), N(57), N(56)].forEach((f, i) => tone(o, t + i * 0.45, f, 0.45, { type: "sawtooth", hold: true, peak: 0.22, a: 0.04 })); tone(o, t + 1.35, N(55), 1.3, { type: "sawtooth", hold: true, peak: 0.22, vib: 6, vibDepth: 6 }); }, 2.7],
+      ["Ba dum tss", "Funny", (o, t) => { tom(o, t, 180); tom(o, t + 0.2, 120); kick(o, t + 0.45); crash(o, t + 0.45, 1.2); }, 1.7],
+      ["Drumroll", "Funny", (o, t) => { for (let i = 0; i < 44; i++) snare(o, t + i * 0.045, 0.12 + i * 0.006); crash(o, t + 2, 1.8); kick(o, t + 2); }, 3.8],
+      ["Boing", "Funny", (o, t) => tone(o, t, 120, 0.9, { type: "sine", f2: 380, peak: 0.6, vib: 14, vibDepth: 40, glide: 0.25 }), 0.95],
+      ["Slide whistle up", "Funny", (o, t) => tone(o, t, 400, 0.9, { f2: 1700, peak: 0.3, vib: 5, vibDepth: 15, hold: true }), 0.95],
+      ["Slide whistle down", "Funny", (o, t) => tone(o, t, 1700, 0.9, { f2: 350, peak: 0.3, vib: 5, vibDepth: 15, hold: true }), 0.95],
+      ["Cartoon fall", "Funny", (o, t) => { tone(o, t, 1600, 1.6, { f2: 120, peak: 0.28, hold: true }); noise(o, t + 1.6, 0.4, { f: 400, peak: 0.8 }); kick(o, t + 1.6); }, 2.1],
+      ["Pop", "Funny", (o, t) => tone(o, t, 600, 0.08, { f2: 120, peak: 0.6 }), 0.15],
+      ["Honk", "Funny", (o, t) => [0, 0.3].forEach(k => { tone(o, t + k, 330, 0.22, { type: "square", hold: true, peak: 0.25, vib: 30, vibDepth: 8 }); tone(o, t + k, 415, 0.22, { type: "square", hold: true, peak: 0.12 }); }), 0.55],
+      ["Whoosh", "Funny", (o, t) => noise(o, t, 0.7, { filter: "bandpass", f: 300, f2: 3500, q: 2, peak: 0.6, a: 0.25 }), 0.75],
+      ["Spring", "Funny", (o, t) => tone(o, t, 300, 0.7, { type: "triangle", f2: 900, peak: 0.35, vib: 22, vibDepth: 120, lin: true }), 0.75],
+      ["Suspense", "Funny", (o, t) => { tone(o, t, N(45), 2.2, { type: "sawtooth", hold: true, peak: 0.12, a: 0.3 }); tone(o, t, N(46), 2.2, { type: "sawtooth", hold: true, peak: 0.12, a: 0.3 }); tone(o, t, N(57), 2.2, { type: "sine", hold: true, peak: 0.15, a: 0.3, vib: 5 }); }, 2.3],
+      ["Victory fanfare", "Funny", (o, t) => { notes(o, t, [N(72), N(72), N(72)], 0.14, { type: "square", peak: 0.2 }); tone(o, t + 0.42, N(72), 0.4, { type: "square", peak: 0.2 }); tone(o, t + 0.82, N(68), 0.4, { type: "square", peak: 0.2 }); tone(o, t + 1.22, N(70), 0.4, { type: "square", peak: 0.2 }); tone(o, t + 1.62, N(72), 0.2, { type: "square", peak: 0.2 }); tone(o, t + 1.9, N(70), 0.12, { type: "square", peak: 0.2 }); tone(o, t + 2.02, N(72), 0.8, { type: "square", peak: 0.2 }); }, 2.9],
+      ["Applause", "Funny", (o, t) => { noise(o, t, 3.5, { filter: "bandpass", f: 1800, q: 0.6, peak: 0.25, hold: true, a: 0.4, r: 1.2 }); for (let i = 0; i < 70; i++) noise(o, t + Math.random() * 3.2, 0.03, { filter: "bandpass", f: 1000 + Math.random() * 2000, q: 1, peak: 0.15 + Math.random() * 0.2 }); }, 3.6],
+      ["Crowd cheer", "Funny", (o, t) => { noise(o, t, 3, { filter: "bandpass", f: 900, q: 0.8, peak: 0.35, hold: true, a: 0.5, r: 1 }); for (let i = 0; i < 6; i++) tone(o, t + 0.2 + Math.random(), 500 + Math.random() * 400, 1.2, { type: "sawtooth", f2: 700 + Math.random() * 400, peak: 0.04, a: 0.1 }); }, 3.1],
+      // Drums
+      ["Kick", "Drums", (o, t) => kick(o, t), 0.5],
+      ["Snare", "Drums", (o, t) => snare(o, t), 0.25],
+      ["Hi-hat", "Drums", (o, t) => hat(o, t), 0.1],
+      ["Open hat", "Drums", (o, t) => hat(o, t, 0.45, 0.25), 0.5],
+      ["Clap", "Drums", (o, t) => clap(o, t), 0.3],
+      ["Low tom", "Drums", (o, t) => tom(o, t, 110), 0.45],
+      ["High tom", "Drums", (o, t) => tom(o, t, 220), 0.45],
+      ["Crash", "Drums", (o, t) => crash(o, t), 1.7],
+      ["Cowbell", "Drums", (o, t) => { tone(o, t, 540, 0.35, { type: "square", peak: 0.15 }); tone(o, t, 800, 0.35, { type: "square", peak: 0.15 }); }, 0.4],
+      ["Rimshot", "Drums", (o, t) => { tone(o, t, 1700, 0.03, { type: "square", peak: 0.3 }); noise(o, t, 0.04, { filter: "highpass", f: 3000, peak: 0.4 }); }, 0.1],
+      ["Beat loop", "Drums", (o, t) => { for (let b = 0; b < 4; b++) { const s = t + b * 1; kick(o, s); kick(o, s + 0.5); snare(o, s + 0.25); snare(o, s + 0.75); for (let h = 0; h < 8; h++) hat(o, s + h * 0.125, 0.05, 0.15); } }, 4],
+      // Piano
+      ...[["C", 60], ["C#", 61], ["D", 62], ["D#", 63], ["E", 64], ["F", 65], ["F#", 66], ["G", 67], ["G#", 68], ["A", 69], ["A#", 70], ["B", 71], ["High C", 72]].map(([n, m]) => ["Piano " + n, "Piano", (o, t) => piano(o, t, m), 1.6]),
+      ["Major chord", "Piano", (o, t) => [60, 64, 67, 72].forEach(m => piano(o, t, m)), 1.7],
+      ["Minor chord", "Piano", (o, t) => [57, 60, 64, 69].forEach(m => piano(o, t, m)), 1.7],
+      ["Scary chord", "Piano", (o, t) => [48, 54, 60, 63].forEach(m => piano(o, t, m)), 1.7],
+      // Nature and ambience (these run longer, press Stop all to end them)
+      ["Rain", "Nature", (o, t) => { noise(o, t, 20, { filter: "highpass", f: 900, peak: 0.25, hold: true, a: 1, r: 2 }); for (let i = 0; i < 120; i++) noise(o, t + Math.random() * 19, 0.02, { filter: "highpass", f: 3000, peak: 0.08 }); }, 20],
+      ["Thunder", "Nature", (o, t) => { noise(o, t, 0.25, { f: 4000, f2: 800, peak: 0.6 }); noise(o, t + 0.1, 4, { f: 300, f2: 60, peak: 0.9, a: 0.05 }); }, 4.2],
+      ["Wind", "Nature", (o, t) => { const n = noise(o, t, 20, { filter: "bandpass", f: 500, q: 1.5, peak: 0.3, hold: true, a: 2, r: 3 }); for (let i = 0; i < 10; i++) n.fl.frequency.linearRampToValueAtTime(300 + Math.random() * 900, t + i * 2 + 2); }, 20],
+      ["Ocean waves", "Nature", (o, t) => { for (let i = 0; i < 4; i++) noise(o, t + i * 5, 5.5, { f: 700, f2: 300, peak: 0.4, hold: true, a: 2.2, r: 2.5 }); }, 20.5],
+      ["Campfire", "Nature", (o, t) => { noise(o, t, 20, { f: 500, peak: 0.12, hold: true, a: 1, r: 2 }); for (let i = 0; i < 160; i++) noise(o, t + Math.random() * 19.5, 0.008 + Math.random() * 0.02, { filter: "highpass", f: 1500 + Math.random() * 3000, peak: 0.1 + Math.random() * 0.3 }); }, 20],
+      ["Crickets", "Nature", (o, t) => { for (let i = 0; i < 40; i++) { const s = t + i * 0.5 + Math.random() * 0.1; for (let k = 0; k < 3; k++) tone(o, s + k * 0.045, 4600, 0.03, { peak: 0.06 }); } }, 20.5],
+      ["Birds", "Nature", (o, t) => { for (let i = 0; i < 18; i++) { const s = t + Math.random() * 9.5, f = 2500 + Math.random() * 2000; for (let k = 0; k < 3; k++) tone(o, s + k * 0.09, f, 0.07, { f2: f * 1.4, peak: 0.08 }); } }, 10],
+      ["Heartbeat", "Nature", (o, t) => { for (let i = 0; i < 10; i++) { tone(o, t + i * 0.85, 60, 0.12, { f2: 40, peak: 0.9 }); tone(o, t + i * 0.85 + 0.2, 55, 0.12, { f2: 38, peak: 0.7 }); } }, 8.6],
+      ["Clock ticking", "Nature", (o, t) => { for (let i = 0; i < 20; i++) tone(o, t + i * 0.5, i % 2 ? 2600 : 2200, 0.015, { type: "square", peak: 0.12 }); }, 10],
+      ["Underwater", "Nature", (o, t) => { noise(o, t, 15, { f: 260, peak: 0.35, hold: true, a: 1, r: 2 }); for (let i = 0; i < 30; i++) tone(o, t + Math.random() * 14, 300 + Math.random() * 400, 0.08, { f2: 900, peak: 0.12 }); }, 15],
+      ["White noise", "Nature", (o, t) => noise(o, t, 30, { f: 12000, peak: 0.2, hold: true, a: 0.5, r: 1 }), 30]
+    ].map(([name, category, fn, len]) => ({ id: "b:" + name, name, category, fn, len }));
+
+    // ---- my sounds (recordings and uploads) live in IndexedDB ----
+    function db() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("g4m3_sounds", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("s", { keyPath: "id" });
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    }
+    async function mine() { try { const d = await db(); return await new Promise(res => { const q = d.transaction("s").objectStore("s").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); } catch (e) { return []; } }
+    async function saveMine(item) { const d = await db(); return new Promise((res, rej) => { const tx = d.transaction("s", "readwrite"); tx.objectStore("s").put(item); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+    async function delMine(id) { const d = await db(); return new Promise(res => { const tx = d.transaction("s", "readwrite"); tx.objectStore("s").delete(id); tx.oncomplete = res; tx.onerror = res; }); }
+    let custom = [];
+    const decoded = new Map();
+
+    // ---- playing ----
+    async function play(s, pad) {
+      ac();
+      const out = ctx.createGain(); out.connect(master);
+      const entry = { out, s, end: 0 };
+      playing.add(entry);
+      let len = s.len;
+      if (s.blob) {
+        try {
+          if (!decoded.has(s.id)) decoded.set(s.id, await ctx.decodeAudioData(await s.blob.arrayBuffer()));
+          const src = ctx.createBufferSource(); src.buffer = decoded.get(s.id); src.connect(out); src.start(); len = src.buffer.duration;
+          entry.src = src;
+        } catch (e) { notify("That sound file can't be played."); playing.delete(entry); return; }
+      } else s.fn(out, ctx.currentTime + 0.01);
+      entry.end = ctx.currentTime + len;
+      if (pad) {
+        pad.classList.add("on");
+        const bar = pad.querySelector(".bar");
+        if (bar) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = `width ${len}s linear`; bar.style.width = "100%"; }
+        clearTimeout(pad._t); pad._t = setTimeout(() => { pad.classList.remove("on"); if (bar) { bar.style.transition = "none"; bar.style.width = "0"; } }, len * 1000);
+      }
+      setTimeout(() => { playing.delete(entry); try { out.disconnect(); } catch (e) {} }, (len + 0.5) * 1000);
+    }
+    function stopAll() {
+      playing.forEach(e => { try { e.out.gain.setTargetAtTime(0, ctx.currentTime, 0.02); setTimeout(() => { try { e.out.disconnect(); } catch (x) {} }, 150); } catch (x) {} });
+      playing.clear();
+      document.querySelectorAll("#sbPage .pad.on").forEach(p => { p.classList.remove("on"); clearTimeout(p._t); const b = p.querySelector(".bar"); if (b) { b.style.transition = "none"; b.style.width = "0"; } });
+    }
+
+    // ---- page ----
+    const favs = () => store.get("g4m3_sb_favs", []);
+    function visible() {
+      const term = ($("sbQ") && $("sbQ").value || "").trim().toLowerCase();
+      let list = [...custom, ...S];
+      if (cat === "Favorites") list = list.filter(s => favs().includes(s.id));
+      else if (cat === "My sounds") list = custom;
+      else if (cat !== "All") list = list.filter(s => s.category === cat);
+      if (term) list = list.filter(s => (s.name + " " + s.category).toLowerCase().includes(term));
+      return list;
+    }
+    function renderPads() {
+      const list = visible();
+      const grid = $("sbGrid");
+      const star = on => svgOf(on ? '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/>' : '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>');
+      grid.replaceChildren(...list.map((s, i) => {
+        const on = favs().includes(s.id);
+        const fb = el("button", { type: "button", class: "ps" + (on ? " on" : ""), "aria-label": (on ? "Unstar " : "Star ") + s.name }, star(on));
+        fb.onclick = ev => { ev.stopPropagation(); let f = favs(); f = f.includes(s.id) ? f.filter(x => x !== s.id) : [s.id, ...f]; store.set("g4m3_sb_favs", f); renderPads(); };
+        const pad = el("button", { type: "button", class: "pad", "data-i": String(i), title: s.name + (KEYS[i] ? " (key " + KEYS[i].toUpperCase() + ")" : "") },
+          el("span", { class: "pn", text: s.name }), el("span", { class: "pc", text: s.category }),
+          KEYS[i] ? el("span", { class: "pk", text: KEYS[i].toUpperCase() }) : null, el("span", { class: "bar" }));
+        pad.onclick = () => play(s, pad);
+        const wrap = el("div", { class: "sbw" }, pad, fb);
+        if (s.blob) {
+          const del = el("button", { type: "button", class: "ps", style: "top:36px", "aria-label": "Delete " + s.name, title: "Delete" }, svgOf('<path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'));
+          del.onclick = async ev => { ev.stopPropagation(); if (!confirm(`Delete "${s.name}"?`)) return; await delMine(s.id); custom = custom.filter(x => x.id !== s.id); renderPads(); };
+          wrap.append(del);
+        }
+        return wrap;
+      }));
+      if (!list.length) grid.replaceChildren(el("p", { class: "empty", style: "grid-column:1/-1", text: cat === "Favorites" ? "Star a sound to keep it here." : cat === "My sounds" ? "Record a sound or upload one with the buttons above." : "No sounds match that search." }));
+      $("sbMine").hidden = cat !== "My sounds" && cat !== "All";
+    }
+    function renderCats() {
+      const cats = ["All", "Favorites", "My sounds", "Game", "Alerts", "Funny", "Drums", "Piano", "Nature"];
+      $("sbCats").replaceChildren(...cats.map(c => el("button", { type: "button", "aria-pressed": String(c === cat), text: c, onclick: () => { cat = c; renderCats(); renderPads(); } })));
+    }
+    async function addFile(file, name) {
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { notify("That file is over 8 MB. Pick a shorter sound."); return; }
+      const item = { id: "m:" + Date.now().toString(36), name: (name || file.name || "My sound").replace(/\.[a-z0-9]+$/i, "").slice(0, 40), category: "My sounds", blob: file };
+      try { await saveMine(item); custom.unshift(item); notify("Added " + item.name); cat = "My sounds"; renderCats(); renderPads(); }
+      catch (e) { notify("Couldn't save that sound in this browser."); }
+    }
+    async function toggleRecord(btn) {
+      if (recording) { recording.stop(); return; }
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { notify("Microphone access was blocked. Allow it in the address bar to record."); return; }
+      const chunks = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        recording = null; btn.textContent = "Record"; btn.classList.remove("rec");
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const name = prompt("Name your sound", "My recording " + (custom.length + 1));
+        if (name !== null) addFile(blob, name || "My recording");
+      };
+      rec.start(); recording = rec;
+      btn.textContent = "Stop recording"; btn.classList.add("rec");
+      setTimeout(() => { if (recording === rec) rec.stop(); }, 30000);
+    }
+    function build() {
+      if (built) return; built = true;
+      const page = $("sbPage");
+      const qInput = el("input", { id: "sbQ", type: "search", placeholder: "Search sounds", "aria-label": "Search sounds", autocomplete: "off" });
+      qInput.oninput = renderPads;
+      const vol = el("input", { type: "range", class: "rng", min: "0", max: "1", step: "0.01", value: String(store.get("g4m3_sb_vol", 0.7)), "aria-label": "Soundboard volume" });
+      vol.oninput = () => { store.set("g4m3_sb_vol", +vol.value); if (master) master.gain.value = +vol.value; };
+      const recBtn = el("button", { type: "button", class: "btn", text: "Record" });
+      recBtn.onclick = () => toggleRecord(recBtn);
+      const fileIn = el("input", { type: "file", accept: "audio/*", hidden: "" });
+      fileIn.onchange = () => { addFile(fileIn.files[0]); fileIn.value = ""; };
+      page.replaceChildren(
+        el("div", { class: "gx-head" }, el("div", {}, el("h1", { class: "gx-title", text: "Soundboard" }), el("div", { class: "gx-sub", text: `${S.length} sounds. Tap a pad or press its key.` }))),
+        el("div", { class: "sb-tools" },
+          el("label", { class: "gx-search" }, svgOf('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'), qInput),
+          el("div", { class: "sb-vol" }, "Volume", vol),
+          el("button", { type: "button", class: "btn ghost", text: "Stop all", onclick: stopAll })),
+        el("div", { class: "sb-cats", id: "sbCats", role: "group", "aria-label": "Sound groups" }),
+        el("div", { class: "sb-mine", id: "sbMine" }, "Add your own:", recBtn,
+          el("button", { type: "button", class: "btn ghost", text: "Upload a sound", onclick: () => fileIn.click() }), fileIn,
+          el("span", { text: "Saved only in this browser." })),
+        el("div", { class: "sb-grid", id: "sbGrid" }));
+      document.addEventListener("keydown", e => {
+        if (view.page !== "soundboard" || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+        if (e.key === "Escape") { stopAll(); return; }
+        if (e.key === " ") { e.preventDefault(); stopAll(); return; }
+        const i = KEYS.indexOf(e.key.toLowerCase());
+        if (i < 0 || e.repeat) return;
+        const list = visible(); if (!list[i]) return;
+        e.preventDefault();
+        play(list[i], document.querySelector(`#sbGrid .pad[data-i="${i}"]`));
+      });
+      mine().then(m => { custom = m.map(x => ({ ...x, category: "My sounds" })).sort((a, b) => b.id.localeCompare(a.id)); renderPads(); });
+    }
+    return {
+      open() { build(); renderCats(); renderPads(); },
+      leave() { if (recording) recording.stop(); }
+    };
+  })();
+
+  // ---------- tv ----------
+  // Live TV from channels streaming live on YouTube right now, played with
+  // YouTube's own player. Uses YOUTUBE_KEY; each channel list is cached.
+  const TV = (() => {
+    const $ = id => document.getElementById(id);
+    const CATS = [
+      ["News", "live news 24/7"],
+      ["Music", "live music radio 24/7"],
+      ["Lofi and chill", "lofi hip hop radio live"],
+      ["Space", "NASA live space station earth"],
+      ["Animals", "live animal cam"],
+      ["Nature", "live nature cam 4k"],
+      ["Gaming", "gaming live stream"],
+      ["Weather", "live weather radar"],
+      ["Cities", "live city cam walking tour"],
+      ["Kids", "kids cartoons live 24/7"]
+    ];
+    const FREE = [
+      ["Pluto TV", "https://pluto.tv/live-tv", "Hundreds of free live channels and movies. No account needed."],
+      ["Tubi", "https://tubitv.com/", "Thousands of free movies and full TV series."],
+      ["Plex", "https://watch.plex.tv/live-tv", "Free live channels and on-demand movies."],
+      ["The Roku Channel", "https://therokuchannel.roku.com/", "Free movies, shows and live TV in the browser."],
+      ["Kanopy", "https://www.kanopy.com/", "Free movies with a library card."],
+      ["PBS", "https://www.pbs.org/video/", "Free documentaries and shows from PBS."]
+    ];
+    let cat = store.get("g4m3_tv_cat", "News"), list = [], idx = 0, built = false, loading = false;
+
+    async function api(path, mins) {
+      if (!YOUTUBE_KEY) throw new Error("Add your YouTube key to the site first");
+      const ck = "g4m3_vd:" + path;
+      try { const c = JSON.parse(localStorage.getItem(ck) || "null"); if (c && Date.now() - c.t < mins * 60000) return c.d; } catch (e) {}
+      const res = await fetch("https://www.googleapis.com/youtube/v3/" + path + "&key=" + encodeURIComponent(YOUTUBE_KEY));
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) {
+        const m = (d.error && d.error.message) || "error " + res.status;
+        throw new Error(/quota/i.test(m) ? "The daily YouTube limit is used up. It resets at midnight Pacific time" : m.replace(/<[^>]+>/g, ""));
+      }
+      try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+      return d;
+    }
+    const unesc = x => String(x || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+    const viewers = n => n == null ? "" : n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "K watching" : n + " watching";
+
+    async function load() {
+      const q = (CATS.find(c => c[0] === cat) || CATS[0])[1];
+      const s = await api("search?part=snippet&eventType=live&type=video&maxResults=25&safeSearch=strict&regionCode=US&relevanceLanguage=en&q=" + encodeURIComponent(q), 120);
+      const ids = (s.items || []).map(it => it.id.videoId).filter(Boolean);
+      if (!ids.length) return [];
+      const d = await api("videos?part=snippet,liveStreamingDetails,status&id=" + ids.join(","), 20);
+      return (d.items || []).filter(it => it.snippet.liveBroadcastContent === "live" && (!it.status || it.status.embeddable !== false)).map(it => {
+        const th = it.snippet.thumbnails || {};
+        return { id: it.id, title: unesc(it.snippet.title), channel: unesc(it.snippet.channelTitle), thumb: (th.medium || th.high || th.default || {}).url || "",
+          viewers: it.liveStreamingDetails && it.liveStreamingDetails.concurrentViewers ? +it.liveStreamingDetails.concurrentViewers : null };
+      }).sort((a, b) => (b.viewers || 0) - (a.viewers || 0));
+    }
+
+    function tune(i) {
+      if (!list.length) return;
+      idx = (i + list.length) % list.length;
+      const ch = list[idx];
+      Music.pause();
+      $("tvScreen").replaceChildren(el("iframe", { src: "https://www.youtube.com/embed/" + ch.id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1",
+        title: ch.title, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" }));
+      $("tvTitle").textContent = ch.title;
+      $("tvBy").textContent = [ch.channel, viewers(ch.viewers), "Channel " + (idx + 1)].filter(Boolean).join(" · ");
+      document.querySelectorAll("#tvList .tv-ch").forEach((b, k) => b.setAttribute("aria-current", String(k === idx)));
+      const cur = document.querySelector('#tvList .tv-ch[aria-current="true"]');
+      if (cur) cur.scrollIntoView({ block: "nearest" });
+    }
+    function off() { const s = $("tvScreen"); if (s && s.querySelector("iframe")) s.replaceChildren(el("div", { class: "idle", text: "Pick a channel to start watching." })); }
+
+    async function renderGuide() {
+      document.querySelectorAll("#tvCats button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === cat)));
+      const box = $("tvList");
+      box.replaceChildren(...Array.from({ length: 6 }, () => el("div", { class: "mu-skel", style: "margin:6px 4px;height:70px" })));
+      $("tvScreen").replaceChildren(el("div", { class: "idle", text: "Finding live channels..." }));
+      $("tvTitle").textContent = ""; $("tvBy").textContent = "";
+      loading = true;
+      const myCat = cat;
+      try {
+        const l = await load();
+        if (myCat !== cat) return;
+        list = l;
+        if (!list.length) { box.replaceChildren(el("p", { class: "empty", style: "padding:16px", text: "Nothing is live in this category right now. Try another one." })); $("tvScreen").replaceChildren(el("div", { class: "idle", text: "No live channels found." })); return; }
+        box.replaceChildren(...list.map((ch, k) => el("button", { type: "button", class: "tv-ch", "aria-current": "false", onclick: () => tune(k) },
+          el("span", { class: "num", text: String(k + 1) }),
+          el("span", { class: "th" }, el("img", { src: ch.thumb, alt: "", loading: "lazy" }), el("span", { class: "live", text: "LIVE" })),
+          el("span", {}, el("b", { text: ch.title }), el("span", { text: [ch.channel, viewers(ch.viewers)].filter(Boolean).join(" · ") })))));
+        tune(0);
+      } catch (e) {
+        if (myCat !== cat) return;
+        box.replaceChildren(el("p", { class: "empty", style: "padding:16px", text: "Couldn't load channels (" + e.message + ")." }));
+        $("tvScreen").replaceChildren(el("div", { class: "idle", text: "Live TV isn't available right now." }));
+      } finally { loading = false; }
+    }
+    function build() {
+      if (built) return; built = true;
+      $("tvPage").replaceChildren(el("div", { class: "tv-wrap" },
+        el("div", { class: "tv-head" }, el("div", {}, el("h1", { class: "gx-title", text: "TV" }), el("div", { class: "gx-sub", text: "Channels streaming live right now. Use Channel up and down to flip through." }))),
+        el("div", { class: "sb-cats", id: "tvCats", role: "group", "aria-label": "Channel types" }, CATS.map(([name]) => el("button", { type: "button", "aria-pressed": "false", text: name,
+          onclick: () => { if (cat === name && list.length) return; cat = name; store.set("g4m3_tv_cat", cat); renderGuide(); } }))),
+        el("div", { class: "tv-grid" },
+          el("div", {},
+            el("div", { class: "tv-screen", id: "tvScreen" }),
+            el("div", { class: "tv-now" },
+              el("div", { style: "min-width:0;flex:1" }, el("h2", { id: "tvTitle" }), el("div", { class: "by", id: "tvBy" })),
+              el("div", { class: "tv-ctl" },
+                el("button", { type: "button", class: "btn ghost", text: "Channel down", onclick: () => tune(idx - 1) }),
+                el("button", { type: "button", class: "btn", text: "Channel up", onclick: () => tune(idx + 1) })))),
+          el("div", { class: "tv-guide" }, el("h3", { text: "Channel guide" }), el("div", { class: "tv-list", id: "tvList" }))),
+        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Free movies and shows" })),
+          el("div", { class: "mu-sub", text: "These free, legal services open in a new tab because they don't allow being shown inside other sites." }),
+          el("div", { class: "tv-free" }, FREE.map(([n, u, d]) => el("a", { href: u, target: "_blank", rel: "noopener" }, el("b", { text: n }), el("span", { text: d })))))));
+      document.addEventListener("keydown", e => {
+        if (view.page !== "tv" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+        if (e.key === "PageUp" || e.key === "ArrowUp" && e.shiftKey) { e.preventDefault(); tune(idx + 1); }
+        if (e.key === "PageDown" || e.key === "ArrowDown" && e.shiftKey) { e.preventDefault(); tune(idx - 1); }
+      });
+    }
+    return {
+      open() { build(); if (!list.length && !loading) renderGuide(); else if (list.length) tune(idx); },
+      leave() { off(); }
+    };
+  })();
+
   // ---------- browser ----------
   const Browser = (() => {
     // Sites that refuse to be shown inside another site. They get a page
@@ -3946,6 +4460,10 @@
     document.getElementById("gamesPage").hidden = p !== "games";
     document.getElementById("gamePage").hidden = p !== "game";
     document.getElementById("setPage").hidden = p !== "settings";
+    document.getElementById("sbPage").hidden = p !== "soundboard";
+    document.getElementById("tvPage").hidden = p !== "tv";
+    if (p !== "soundboard") Soundboard.leave();
+    if (p !== "tv") TV.leave();
     document.getElementById("aiPage").hidden = p !== "ai";
     document.getElementById("bxPage").hidden = p !== "browser";
     document.getElementById("muPage").hidden = p !== "music";
@@ -3956,7 +4474,7 @@
     if (p !== "music") Music.leave();
     document.body.classList.toggle("ai-mode", p === "ai");
     document.body.classList.toggle("bx-mode", p === "browser");
-    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage", music: "muPage", videos: "vdPage", settings: "setPage" }[p] || "home");
+    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage", music: "muPage", videos: "vdPage", settings: "setPage", soundboard: "sbPage", tv: "tvPage" }[p] || "home");
     shown.classList.remove("enter"); void shown.offsetWidth; shown.classList.add("enter");
     const setNav = (id, on) => on ? document.getElementById(id).setAttribute("aria-current", "page") : document.getElementById(id).removeAttribute("aria-current");
     setNav("navHome", p === "home");
@@ -3966,6 +4484,9 @@
     setNav("navMu", p === "music");
     setNav("navVd", p === "videos");
     setNav("navSet", p === "settings");
+    setNav("navSb", p === "soundboard");
+    setNav("navTv", p === "tv");
+    setNav("navMore", ["soundboard", "browser", "settings"].includes(p));
     document.title = "G4M3";
     if (p === "game") renderGame(view.file);
     else if (p === "games") renderGames();
@@ -3974,16 +4495,34 @@
     else if (p === "music") Music.open();
     else if (p === "videos") Videos.open();
     else if (p === "settings") renderSettings();
+    else if (p === "soundboard") Soundboard.open();
+    else if (p === "tv") TV.open();
     else renderHome();
   }
   document.getElementById("logo").onclick = () => go({ page: "home" });
   document.getElementById("navHome").onclick = () => go({ page: "home" });
   document.getElementById("navGames").onclick = () => go({ page: "games" });
   document.getElementById("navAi").onclick = () => go({ page: "ai" });
-  document.getElementById("navBx").onclick = () => go({ page: "browser" });
+  document.getElementById("navBx").onclick = () => { closeMore(); go({ page: "browser" }); };
   document.getElementById("navMu").onclick = () => go({ page: "music" });
   document.getElementById("navVd").onclick = () => go({ page: "videos" });
-  document.getElementById("navSet").onclick = () => go({ page: "settings" });
+  document.getElementById("navSet").onclick = () => { closeMore(); go({ page: "settings" }); };
+  document.getElementById("navSb").onclick = () => { closeMore(); go({ page: "soundboard" }); };
+  document.getElementById("navTv").onclick = () => go({ page: "tv" });
+  const moreBtn = document.getElementById("navMore"), moreMenu = document.getElementById("navMenu");
+  function closeMore() { moreMenu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); }
+  moreBtn.onclick = e => {
+    e.stopPropagation();
+    const open = moreMenu.hidden;
+    if (open) {
+      // on phones the nav scrolls, so pin the menu under the button on screen
+      const r = moreBtn.getBoundingClientRect();
+      Object.assign(moreMenu.style, window.innerWidth <= 720 ? { position: "fixed", top: (r.bottom + 8) + "px", right: "12px" } : { position: "", top: "", right: "" });
+    }
+    moreMenu.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open));
+  };
+  document.addEventListener("click", e => { if (!moreMenu.hidden && !moreMenu.contains(e.target)) closeMore(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !moreMenu.hidden) { closeMore(); moreBtn.focus(); } });
   document.getElementById("footSet").onclick = () => go({ page: "settings" });
   document.getElementById("seeFavs").onclick = () => { gxState.filter = "fav"; saveGx(); go({ page: "games" }); };
   const totop = document.getElementById("totop");
@@ -3997,7 +4536,7 @@
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
-    if (e.key === "/" && !["ai", "browser", "music", "videos"].includes(view.page) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if (e.key === "/" && !["ai", "browser", "music", "videos", "soundboard", "tv"].includes(view.page) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       e.preventDefault();
       if (view.page === "games") document.getElementById("gq").focus(); else q.focus();
     }
