@@ -217,6 +217,12 @@
   .msg.bot .tools button:hover { background: var(--g1); color: var(--white); }
   .msg.err .md { color: #ff8a8a; }
 
+  .mcard { border: 1px solid var(--g3); background: var(--g1); border-radius: 14px; padding: 14px 18px 16px; margin-bottom: 16px; }
+  .mcard .k { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: var(--g4); margin-bottom: 6px; }
+  .mcard .in { color: var(--g5); font-size: 15px; overflow-x: auto; }
+  .mcard .out { font-size: 22px; color: var(--white); overflow-x: auto; padding: 4px 0 2px; }
+  .mcard .ap { color: var(--g4); font-size: 14px; overflow-x: auto; }
+  .wait { color: var(--g4); font-size: 14px; }
   .md { font-size: 16px; line-height: 1.7; color: #ececec; overflow-wrap: break-word; }
   .md > *:first-child { margin-top: 0; }
   .md p, .md ul, .md ol, .md pre, .md blockquote, .md table, .md .katex-display { margin: 0 0 14px; }
@@ -356,13 +362,9 @@
         <form class="composer" id="composer">
           <div class="box">
             <textarea id="aiInput" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
-            <select id="aiModel" aria-label="Mode">
-              <option value="smart">Smartest</option>
-              <option value="fast">Fast</option>
-            </select>
             <button class="send" id="aiSend" type="submit" aria-label="Send" disabled></button>
           </div>
-          <div class="note">The AI can make mistakes. Check important answers. The first message asks you to sign in to Puter, which runs the AI for free.</div>
+          <div class="note">Equations are solved exactly by the built-in math engine. The AI explains the steps and can make mistakes, so check important answers.</div>
         </form>
       </div>
     </div>
@@ -795,25 +797,18 @@
   // Runs on Puter.js (free, no API key). Each visitor signs in to Puter
   // once, and Puter covers the AI usage for them.
   const AI = (() => {
-    const MODES = {
-      // Tried in order. If one isn't available, the next one is used.
-      smart: [
-        { model: "gpt-6.2-astra", reasoning_effort: "medium" },
-        { model: "gpt-6-astra", reasoning_effort: "medium" },
-        { model: "gpt-5.5" },
-        {}
-      ],
-      fast: [
-        { model: "gpt-6-luna" },
-        {}
-      ]
-    };
+    // Free public AI from Pollinations (no account, no key). Anonymous use
+    // allows about one message every 15 seconds.
+    const API = "https://text.pollinations.ai/openai";
+    const MODEL = "openai";
+    const GAP_MS = 15500;
     const SYSTEM = [
       "You are G4M3 AI, a brilliant, patient tutor and assistant built into the G4M3 website.",
       "You can answer questions on any subject: math, physics, chemistry, biology, history, English, languages, coding, and everyday questions.",
       "For homework and problems: work through the solution step by step, show the reasoning behind each step, and clearly state the final answer at the end in bold.",
       "Double-check all arithmetic and algebra before giving the final answer. If a question is ambiguous, say which reading you chose.",
       "Write math with LaTeX: $...$ for inline and $$...$$ for display equations.",
+      "When a message includes a [Math engine result], that result was computed exactly by a computer algebra system and is correct: use it as the final answer and explain the steps that lead to it.",
       "Use Markdown: short paragraphs, lists and tables where they help, and fenced code blocks with a language for code.",
       "Match the length of your answer to the question: short questions get short answers.",
       "If you are not sure about a fact, say so instead of guessing."
@@ -825,13 +820,14 @@
       ["js", "https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"],
       ["js", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"],
       ["js", "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"],
-      ["js", "https://js.puter.com/v2/"]
+      ["js", "https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"],
+      ["js", "https://cdn.jsdelivr.net/npm/mathjs@13.0.0/lib/browser/math.js"]
     ];
     const STARTERS = [
-      ["Solve step by step", "Solve for x: 3x^2 - 12x + 9 = 0"],
+      ["Solve an equation", "Solve for x: 3x^2 - 12x + 9 = 0"],
       ["Explain a concept", "Explain photosynthesis like I'm studying for a test tomorrow"],
       ["Check my writing", "Help me write a strong thesis statement about the causes of World War I"],
-      ["Help with code", "Write a Python function that checks if a word is a palindrome and explain it"]
+      ["Calculus", "derivative of x^3 * sin(x)"]
     ];
 
     let libsReady = null, chats = [], currentId = null, busy = false, controller = null, built = false;
@@ -915,7 +911,8 @@
       if (m.role === "user") return el("div", { class: "msg user" }, el("div", { class: "bubble", text: m.content }));
       const node = el("div", { class: "msg bot" + (m.error ? " err" : "") },
         el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"),
-        render(m.content));
+        m.math ? mathCard(m.math) : null,
+        m.content ? render(m.content) : null);
       const isLast = i === c.messages.length - 1;
       const tools = el("div", { class: "tools" });
       const copy = el("button", { type: "button", text: "Copy" });
@@ -931,7 +928,7 @@
       if (!c || !c.messages.length) {
         scroll.replaceChildren(el("div", { class: "ai-empty" },
           el("h1", { text: "What do you need help with?" }),
-          el("p", { text: "Homework, essays, code, or anything else. Ask in your own words." }),
+          el("p", { text: "Type any equation, or ask about homework, essays and code in your own words." }),
           el("div", { class: "starters" }, STARTERS.map(([t, p]) =>
             el("button", { type: "button", onclick: () => { $("aiInput").value = p; send(); } }, el("b", { text: t }), p)))));
         return;
@@ -944,67 +941,216 @@
 
     function autosize() { const t = $("aiInput"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 220) + "px"; }
 
+    // G4M3 math engine (exact answers). Needs nerdamer (all) and math.js loaded.
+    function mathEngine(raw) {
+      if (typeof nerdamer === "undefined") return null;
+      let s = " " + raw.trim() + " ";
+      s = s.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√\(/g, "sqrt(").replace(/π/g, "pi");
+      const lower = s.toLowerCase();
+      const words = lower.replace(/sqrt|sin|cos|tan|log|ln|exp|abs|pi|asin|acos|atan|sec|csc|cot/g, "").match(/[a-z]{3,}/g) || [];
+      const KEY = /^(solve|find|calculate|compute|evaluate|simplify|what|is|the|of|for|and|derivative|differentiate|integrate|integral|expand|factor|factorise|factorize|value|equation|equals|answer|please|whats|x|y|respect|to|with|d|dx)$/;
+      if (words.some(w => !KEY.test(w))) return null;          // looks like a normal sentence, leave it to the AI
+      let op = "solve";
+      if (/derivative|differentiate|d\/dx/.test(lower)) op = "diff";
+      else if (/integrate|integral/.test(lower)) op = "int";
+      else if (/\bfactor/.test(lower)) op = "factor";
+      else if (/\bexpand\b/.test(lower)) op = "expand";
+      else if (/\bsimplify\b/.test(lower)) op = "simplify";
+      let varName = (lower.match(/(?:for|respect to|d\/d)\s*([a-z])\b/) || [])[1];
+      let expr = s
+        .replace(/d\/d[a-z]/gi, " ")
+        .replace(/\b(with respect to|respect to)\s*[a-z]\b/gi, " ")
+        .replace(/\bfor\s+[a-z]\b/gi, " ")
+        .replace(/\b(please|solve|find|calculate|compute|evaluate|simplify|what's|whats|what|is|the|of|derivative|differentiate|integrate|integral|expand|factorise|factorize|factor|value|equation|answer|dx)\b/gi, " ")
+        .replace(/[?:]/g, " ").replace(/\s+/g, " ").trim().replace(/[.,;]+$/, "");
+      if (!expr || !/[0-9a-z]/i.test(expr)) return null;
+      const clean = t => t.replace(/\\mathrm\{(sin|cos|tan|log|ln|exp|sec|csc|cot|asin|acos|atan)\}/g, "\\$1")
+        .replace(/(\d) \\cdot (?=[a-zA-Z\\(])/g, "$1").replace(/ \\cdot (?=\\left\()/g, "");
+      const tex = t => { try { return clean(nerdamer(t).toTeX()); } catch (e) { return String(t); } };
+      // exact roots for polynomials up to degree 2, rational roots for higher degrees, numeric for the rest
+      function polyRoots(expr, v) {
+        let deg;
+        try { deg = Number(nerdamer.deg(expr, v).toString()); } catch (e) { return null; }
+        if (!isFinite(deg) || deg < 1 || deg > 12) return null;
+        let c;
+        try { c = nerdamer.coeffs(expr, v).symbol.elements.map(x => x.toString()); } catch (e) { return null; }
+        if (c.some(x => nerdamer(x).variables().length)) return null;
+        if (deg === 1) return [nerdamer(`-(${c[0]})/(${c[1]})`).toString()];
+        if (deg === 2) {
+          const [cc, b, a] = c;
+          return [nerdamer(`(-(${b})+sqrt((${b})^2-4*(${a})*(${cc})))/(2*(${a}))`).toString(),
+                  nerdamer(`(-(${b})-sqrt((${b})^2-4*(${a})*(${cc})))/(2*(${a}))`).toString()];
+        }
+        return null;
+      }
+      try {
+        const parts = expr.split(/\s*(?:,|;|\band\b)\s*/i).filter(Boolean);
+        const eqs = parts.filter(p => p.includes("="));
+        if (op === "solve" && eqs.length > 1) {
+          const sol = nerdamer.solveEquations(eqs.slice());
+          if (!sol || !sol.length) return null;
+          return { kind: "Solution", input: eqs.map(e => e.split("=").map(tex).join(" = ")).join(",\\quad "), out: sol.map(([v, val]) => `${v} = ${tex(String(val))}`).join(",\\quad ") };
+        }
+        if (op === "solve" && eqs.length === 1) {
+          const eq = eqs[0];
+          const vars = nerdamer(eq.replace("=", "-(") + ")").variables();
+          const v = varName && vars.includes(varName) ? varName : (vars.includes("x") ? "x" : vars[0]);
+          if (!v) return null;
+          const [L, R] = eq.split("=");
+          const poly = `(${L})-(${R})`;
+          const sols = (polyRoots(poly, v) || (nerdamer.solve(eq, v).symbol.elements || []).map(x => x.toString()));
+          const uniq = [...new Set(sols.map(x => nerdamer(x).toString()))];
+          const val = x => { try { const n = Number(nerdamer(x).evaluate().text("decimals")); return isFinite(n) ? n : Infinity; } catch (e) { return Infinity; } };
+          uniq.sort((p, q) => val(p) - val(q));
+          const out = uniq.length ? uniq.map(x => `${v} = ${tex(x)}`).join(",\\quad ") : "\\text{No solution}";
+          const approx = uniq.map(x => { try { if (/\bi\b/.test(x)) return null; const n = Number(nerdamer(x).evaluate().text("decimals")); return isFinite(n) && String(+n.toFixed(6)) !== x ? `${v} \\approx ${+n.toFixed(6)}` : null; } catch (e) { return null; } }).filter(Boolean);
+          return { kind: "Solution", input: eq.split("=").map(tex).join(" = "), out, approx: approx.length ? approx.join(",\\quad ") : "" };
+        }
+        if (eqs.length) return null;
+        const e = parts.join(" ");
+        const vars = nerdamer(e).variables();
+        const v = varName || (vars.includes("x") ? "x" : vars[0]);
+        if (op === "diff" && v) return { kind: "Derivative", input: `\\frac{d}{d${v}}\\left(${tex(e)}\\right)`, out: tex(nerdamer.diff(e, v).toString()) };
+        if (op === "int" && v) return { kind: "Integral", input: `\\int ${tex(e)}\\,d${v}`, out: tex(nerdamer.integrate(e, v).toString()) + " + C" };
+        if (op === "factor") return { kind: "Factored", input: tex(e), out: tex(nerdamer.factor(e).toString()) };
+        if (op === "expand") return { kind: "Expanded", input: tex(e), out: tex(nerdamer.expand(e).toString()) };
+        if (!vars.length) {
+          const exact = nerdamer(e).toString();
+          let num = null;
+          try { num = typeof math !== "undefined" ? math.format(math.evaluate(e.replace(/\bln\(/g, "log(")), { precision: 12 }) : nerdamer(e).evaluate().text("decimals"); } catch (er) {}
+          return { kind: "Result", input: e.replace(/\*/g, " \\times ").replace(/sqrt\(([^()]*)\)/g, "\\sqrt{$1}"), out: exact !== num && num != null && !/^-?\d+$/.test(exact) ? `${tex(exact)} \\approx ${num}` : (num ?? tex(exact)) };
+        }
+        return { kind: "Simplified", input: tex(e), out: tex(nerdamer.simplify ? nerdamer.simplify(e).toString() : nerdamer(e).toString()) };
+      } catch (err) { return null; }
+    }
+
+
+    function katexStr(t, display) {
+      try { return window.katex ? katex.renderToString(t, { displayMode: display, throwOnError: false }) : t; } catch (e) { return t; }
+    }
+    function mathCard(r) {
+      const card = el("div", { class: "mcard" });
+      card.append(el("div", { class: "k" }, el("span", { text: r.kind + " from the math engine" }), el("span", { text: "Exact" })));
+      const inp = el("div", { class: "in" }); inp.innerHTML = katexStr(r.input, false);
+      const out = el("div", { class: "out" }); out.innerHTML = katexStr(r.out, true);
+      card.append(inp, out);
+      if (r.approx) { const ap = el("div", { class: "ap" }); ap.innerHTML = katexStr(r.approx, false); card.append(ap); }
+      return card;
+    }
+
     // ---- talking to the model ----
-    async function ask(c, botNode) {
-      const history = [{ role: "system", content: SYSTEM }, ...c.messages.filter(m => !m.error && m.content).map(m => ({ role: m.role, content: m.content }))];
-      const md = botNode.querySelector(".md");
-      const attempts = MODES[$("aiModel").value] || MODES.smart;
-      let text = "", lastErr = null;
+    let lastCall = 0;
+    const sleep = (ms, signal) => new Promise((res, rej) => {
+      const t = setTimeout(res, ms);
+      signal && signal.addEventListener("abort", () => { clearTimeout(t); rej(new DOMException("Aborted", "AbortError")); }, { once: true });
+    });
+    function cleanAds(t) {
+      return t.replace(/\n+-{3,}\s*\n[\s\S]*?(pollinations|sponsor|powered by|ad\b)[\s\S]*$/i, "")
+              .replace(/^.*(pollinations\.ai|🌸 Ad 🌸|Sponsor).*$/gim, "").trim();
+    }
+    async function ask(c, botNode, mathResult) {
+      const msgs = c.messages.filter(m => !m.error && (m.content || m.role === "user")).map(m => ({ role: m.role, content: m.content }));
+      if (mathResult && msgs.length) {
+        const lastUser = msgs[msgs.length - 1];
+        lastUser.content += `\n\n[Math engine result: ${mathResult.kind}: ${mathResult.out}${mathResult.approx ? " (" + mathResult.approx + ")" : ""}]`;
+      }
+      const body = { model: MODEL, messages: [{ role: "system", content: SYSTEM }, ...msgs], stream: true, private: true, referrer: "g4m3" };
       const scroll = $("aiScroll");
-      let pending = false;
+      let text = "", pending = false;
       const paint = () => {
         if (pending) return; pending = true;
         requestAnimationFrame(() => {
           pending = false;
           const nearBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
-          const fresh = render(text); fresh.classList.add("cursor");
-          botNode.querySelector(".md").replaceWith(fresh);
+          const fresh = render(cleanAds(text)); fresh.classList.add("cursor");
+          const old = botNode.querySelector(".md");
+          if (old) old.replaceWith(fresh); else botNode.append(fresh);
           if (nearBottom) scroll.scrollTop = scroll.scrollHeight;
         });
       };
-      for (const opt of attempts) {
-        if (controller.signal.aborted) break;
-        try {
-          const resp = await puter.ai.chat(history, false, { ...opt, stream: true, signal: controller.signal });
-          for await (const part of resp) {
-            if (controller.signal.aborted) break;
-            if (part && part.type === "error") throw new Error(part.message || "The AI returned an error.");
-            if (part && typeof part.text === "string" && part.type !== "reasoning") { text += part.text; paint(); }
-          }
-          if (text || controller.signal.aborted) return text;
-        } catch (e) {
-          lastErr = e;
-          if (controller.signal.aborted || text) return text;
+      const setStatus = msg => {
+        const old = botNode.querySelector(".md");
+        const n = el("div", { class: "md" }, msg ? el("span", { class: "wait", text: msg }) : el("span", { class: "thinking" }, el("span"), el("span"), el("span")));
+        if (old) old.replaceWith(n); else botNode.append(n);
+      };
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const wait = lastCall + GAP_MS - Date.now();
+        if (wait > 0) {
+          const until = Date.now() + wait;
+          const tick = setInterval(() => setStatus(`Starting in ${Math.max(1, Math.ceil((until - Date.now()) / 1000))} s (the free AI allows one message every 15 seconds)`), 250);
+          try { await sleep(wait, controller.signal); } finally { clearInterval(tick); }
+          setStatus("");
         }
+        lastCall = Date.now();
+        const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal });
+        if (res.status === 429 || res.status === 503) { lastCall = Date.now(); continue; }
+        if (!res.ok) {
+          let detail = ""; try { detail = (await res.text()).slice(0, 200); } catch (e) {}
+          throw new Error(`The AI service answered with error ${res.status}${detail ? ": " + detail : ""}`);
+        }
+        const type = res.headers.get("content-type") || "";
+        if (!type.includes("event-stream") || !res.body) {
+          const raw = await res.text();
+          try { const j = JSON.parse(raw); text = j.choices?.[0]?.message?.content ?? raw; } catch (e) { text = raw; }
+          return cleanAds(text);
+        }
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let idx;
+          while ((idx = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (data === "[DONE]") { buf = ""; break; }
+            try {
+              const j = JSON.parse(data);
+              const piece = j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? "";
+              if (piece) { text += piece; paint(); }
+            } catch (e) {}
+          }
+        }
+        return cleanAds(text);
       }
-      if (!text && lastErr) throw lastErr;
-      return text;
+      throw new Error("The free AI is busy right now.");
     }
 
     async function run() {
       const c = cur();
       busy = true; controller = new AbortController(); updateSend();
+      const userMsg = [...c.messages].reverse().find(m => m.role === "user");
       c.messages.push({ role: "assistant", content: "" });
       save();
       const thread = $("aiScroll").querySelector(".ai-thread") || (renderThread(), $("aiScroll").querySelector(".ai-thread"));
       const botNode = el("div", { class: "msg bot" },
-        el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"),
-        el("div", { class: "md" }, el("span", { class: "thinking" }, el("span"), el("span"), el("span"))));
+        el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"));
       thread.append(botNode);
-      $("aiScroll").scrollTop = $("aiScroll").scrollHeight;
       const last = c.messages[c.messages.length - 1];
+      await loadLibs();
+      let mathResult = null;
+      try { mathResult = userMsg ? mathEngine(userMsg.content) : null; } catch (e) {}
+      if (mathResult) { last.math = mathResult; botNode.append(mathCard(mathResult)); }
+      botNode.append(el("div", { class: "md" }, el("span", { class: "thinking" }, el("span"), el("span"), el("span"))));
+      $("aiScroll").scrollTop = $("aiScroll").scrollHeight;
       try {
-        await loadLibs();
-        if (!window.puter) throw new Error("Couldn't load the AI. Check your internet connection and try again.");
-        const text = await ask(c, botNode);
-        last.content = text || (controller.signal.aborted ? "_Stopped._" : "No answer came back. Try again.");
-        if (!text && !controller.signal.aborted) last.error = true;
+        const text = await ask(c, botNode, mathResult);
+        last.content = text || (mathResult ? "" : "No answer came back. Press **Try again**.");
+        if (!text && !mathResult) last.error = true;
       } catch (e) {
-        const msg = String((e && (e.message || e.error?.message)) || e || "");
-        last.error = true;
-        last.content = /sign|auth|401|403|login/i.test(msg)
-          ? "You need to sign in to Puter to use the AI. Press **Try again** and finish the sign-in window that opens. If nothing opens, allow pop-ups for this site."
-          : "Something went wrong: " + (msg || "unknown error") + ". Press **Try again**.";
+        if (e && e.name === "AbortError") {
+          last.content = last.content || (mathResult ? "" : "_Stopped._");
+        } else {
+          const msg = String((e && e.message) || e || "");
+          const offline = /fetch|network|load/i.test(msg);
+          last.content = mathResult
+            ? "_The AI couldn't write the explanation right now (" + (offline ? "no connection to the AI" : "the free AI is busy") + "). The answer above is still exact. Press **Try again** for the steps._"
+            : (offline ? "Couldn't reach the AI. Check your internet connection, then press **Try again**." : msg + ". Press **Try again** in a few seconds.");
+          if (!mathResult) last.error = true;
+        }
       }
       busy = false; controller = null;
       save(); renderAll();
@@ -1047,9 +1193,6 @@
       $("composer").addEventListener("submit", e => { e.preventDefault(); if (busy) controller && controller.abort(); else send(); });
       $("newChat").onclick = () => { if (busy) return; currentId = null; renderAll(); $("ai").classList.remove("side-open"); input.focus(); };
       $("aiToggle").onclick = () => $("ai").classList.toggle("side-open");
-      const savedMode = store.get("g4m3_ai_mode", "smart");
-      $("aiModel").value = MODES[savedMode] ? savedMode : "smart";
-      $("aiModel").onchange = () => store.set("g4m3_ai_mode", $("aiModel").value);
     }
 
     return {
