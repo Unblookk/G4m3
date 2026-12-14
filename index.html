@@ -3,180 +3,378 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G4m3</title>
+<title>G4M3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#000; --card:#0b0b0b; --line:#222; --text:#fff; --muted:#888; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh; }
-  header { padding:24px 32px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  h1 { font-size:26px; font-weight:800; letter-spacing:1px; }
-  #search { background:#000; border:1px solid #333; color:var(--text); padding:10px 14px; border-radius:8px; width:260px; font-size:14px; }
-  #search:focus { outline:none; border-color:#fff; }
-  main { padding:32px; max-width:1300px; margin:0 auto; }
-  #count { color:var(--muted); font-size:13px; margin-bottom:16px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; transition:border-color .15s, transform .15s; }
-  .card:hover { border-color:#fff; transform:translateY(-3px); }
-  .thumb { height:130px; background:#111; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; text-align:center; padding:10px; overflow:hidden; }
-  .thumb img { width:100%; height:100%; object-fit:cover; }
-  .info { padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .info h2 { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .btn { background:#fff; color:#000; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:700; transition:opacity .15s; flex-shrink:0; }
-  .btn:hover { opacity:.8; }
-  .empty { color:var(--muted); text-align:center; padding:60px 20px; line-height:1.7; }
-  .empty code { background:#111; border:1px solid var(--line); padding:2px 6px; border-radius:4px; color:#fff; }
-  #player { position:fixed; inset:0; background:#000; display:none; flex-direction:column; z-index:10; }
-  #player.open { display:flex; }
-  #bar { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid var(--line); gap:10px; }
-  #bar .btn { margin-left:8px; }
-  #frame { flex:1; border:none; width:100%; background:#000; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:32px; }
+  :root {
+    --black: #000;
+    --white: #fff;
+    --g1: #141414;
+    --g2: #1f1f1f;
+    --g3: #3a3a3a;
+    --g4: #8c8c8c;
+    --font: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--black); }
+  body {
+    background: var(--black); color: var(--white);
+    font-family: var(--font); font-size: 16px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+  /* ---------- top bar ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--black);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
+    padding: 18px clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid var(--g2);
+  }
+  .logo {
+    font-weight: 900; font-stretch: 125%; font-size: 30px; letter-spacing: -0.5px; line-height: 1;
+    user-select: none;
+  }
+  .search { position: relative; max-width: 460px; width: 100%; justify-self: center; }
+  .search input {
+    width: 100%; background: var(--g1); border: 1px solid var(--g2); border-radius: 999px;
+    padding: 11px 44px 11px 18px; font-size: 15px;
+  }
+  .search input::placeholder { color: var(--g4); }
+  .search input:focus { outline: none; border-color: var(--white); }
+  .search kbd {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font: 600 12px var(--font); color: var(--g4);
+    border: 1px solid var(--g3); border-radius: 5px; padding: 1px 7px;
+  }
+  .btn {
+    background: var(--white); color: var(--black); border: 0; border-radius: 999px;
+    padding: 10px 20px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #d9d9d9; }
+  .btn.ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px var(--g3); }
+  .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--white); background: transparent; }
+
+  /* ---------- sections ---------- */
+  main { padding: 36px clamp(16px, 4vw, 48px) 80px; }
+  section + section { margin-top: 48px; }
+  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+  .head h2 { font-size: 22px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.2px; }
+  .head span { color: var(--g4); font-size: 14px; }
+
+  .shelf {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  }
+  .recent .shelf { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 156px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+
+  /* ---------- covers ---------- */
+  .cover {
+    position: relative; display: block; width: 100%; aspect-ratio: 3 / 4;
+    border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left;
+    background: var(--g1); color: var(--white);
+    container-type: inline-size;
+  }
+  .cover .art { position: absolute; inset: 0; opacity: .9; }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover .name {
+    position: absolute; left: 12px; right: 12px; bottom: 12px;
+    font-weight: 800; font-stretch: 68%; line-height: .95; letter-spacing: -0.2px;
+    text-wrap: balance; overflow-wrap: break-word;
+  }
+  .cover.has-img .name { display: none; }
+  .cover.has-img::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); border-radius: 10px; }
+  .cover:hover, .cover:focus-visible { background: var(--white); color: var(--black); }
+  .cover:hover .art, .cover:focus-visible .art { opacity: 0; }
+  .cover.has-img:hover img { filter: brightness(1.12); }
+  .cover:focus-visible { outline-offset: 2px; }
+
+  /* patterns: shades of grey only */
+  .p0 { background: repeating-linear-gradient(135deg, #1b1b1b 0 10px, #101010 10px 20px); }
+  .p1 { background: radial-gradient(#2c2c2c 1.4px, transparent 1.6px) 0 0 / 12px 12px, #111; }
+  .p2 { background: linear-gradient(#232323 1px, transparent 1px) 0 0 / 100% 14px, #0f0f0f; }
+  .p3 { background: repeating-radial-gradient(circle at 100% 0, #1d1d1d 0 9px, #0f0f0f 9px 18px); }
+  .p4 { background: linear-gradient(90deg, #1e1e1e 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(#1e1e1e 1px, transparent 1px) 0 0 / 16px 16px, #0e0e0e; }
+  .p5 { background: conic-gradient(from 45deg at 50% 50%, #1a1a1a 0 25%, #101010 0 50%) 0 0 / 28px 28px; }
+
+  .empty { color: var(--g4); padding: 40px 0; font-size: 16px; }
+  .empty b { color: var(--white); }
+
+  /* ---------- player ---------- */
+  .player { position: fixed; inset: 0; z-index: 20; background: var(--black); display: none; flex-direction: column; }
+  .player.open { display: flex; }
+  .pbar {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    padding: 10px clamp(12px, 3vw, 24px); border-bottom: 1px solid var(--g2);
+  }
+  .pbar h1 { font-size: 17px; font-weight: 800; font-stretch: 112%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar .right { display: flex; gap: 8px; justify-content: flex-end; }
+  .frame { flex: 1; width: 100%; border: 0; background: var(--black); }
+
+  @media (max-width: 720px) {
+    .top { grid-template-columns: auto 1fr; gap: 14px; }
+    .top .btn { display: none; }
+    .search kbd { display: none; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .recent .shelf { grid-auto-columns: 120px; }
+    .pbar { grid-template-columns: auto 1fr auto; }
+    .pbar .restart { display: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>G4M3</h1>
-  <input id="search" type="text" placeholder="Search games...">
-</header>
 
-<main>
-  <div id="count"></div>
-  <div class="grid" id="grid"></div>
-</main>
-
-<div id="player">
-  <div id="bar">
-    <strong id="title"></strong>
-    <div>
-      <button class="btn" onclick="reloadGame()">Restart</button>
-      <button class="btn" onclick="fullscreen()">Fullscreen</button>
-      <button class="btn" onclick="closeGame()">Close</button>
-    </div>
-  </div>
-  <iframe id="frame" allow="fullscreen; autoplay; gamepad"></iframe>
+<div class="top">
+  <div class="logo">G4M3</div>
+  <label class="search">
+    <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
+    <kbd>/</kbd>
+  </label>
+  <button class="btn" id="random">Random game</button>
 </div>
 
-<footer>Press Esc to leave a game.</footer>
+<main>
+  <section class="recent" id="recent" hidden>
+    <div class="head"><h2>Keep playing</h2></div>
+    <div class="shelf" id="recentShelf"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2 id="allTitle">All games</h2><span id="count"></span></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+</main>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="pbar">
+    <div><button class="btn ghost" onclick="closeGame()">Back to games</button></div>
+    <h1 id="ptitle"></h1>
+    <div class="right">
+      <button class="btn ghost restart" onclick="restartGame()">Restart</button>
+      <button class="btn" onclick="fullscreen()">Fullscreen</button>
+    </div>
+  </div>
+  <iframe class="frame" id="frame" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
+</div>
 
 <script>
   // ------------------------------------------------------------------
-  // GAME LIST
-  // Games in games/ show up automatically (the repo must be public).
-  // A game can be a single file:  games/Name.html
-  // or a folder:                  games/name/index.html
-  // Pictures (optional): games/thumbs/Name.png for single files,
-  //                      games/name/thumb.png for folders.
-  // You only need this list to rename a game or if auto-detect fails:
-  //   { name: "Nice Name", file: "file name.html" },
-  //   { name: "Nice Name", folder: "folder-name" },
+  // Games in games/ show up on their own (the repo has to be public).
+  // A game can be a single file (games/Name.html) or a folder
+  // (games/name/index.html).
+  //
+  // NAMES: how a file's name shows on the site. The key is the file name
+  // in lowercase with letters and numbers only (no spaces, no .html, no
+  // "cl" at the start). Files not listed here get a best-guess name.
+  //
+  // PICTURES (optional): games/thumbs/<file name without .html>.png
+  // for single files, or games/<folder>/thumb.png for folders.
   // ------------------------------------------------------------------
-  const GAMES = [
-    // { name: "2048", folder: "2048" },
-  ];
+  const NAMES = {
+    "1v1lol": "1v1.LOL",
+    "amongus": "Among Us",
+    "backrooms": "Backrooms",
+    "badparenting": "Bad Parenting",
+    "baldisbasicsremaster": "Baldi's Basics Remastered",
+    "bankrobbery": "Bank Robbery",
+    "bankrobbery2": "Bank Robbery 2",
+    "baseballbros": "Baseball Bros",
+    "basketballstars": "Basketball Stars",
+    "basketbros": "Basket Bros",
+    "basketrandom": "Basket Random",
+    "bindingofisaac": "The Binding of Isaac",
+    "bitlife": "BitLife",
+    "bitplanes": "Bit Planes",
+    "blockblast": "Block Blast",
+    "bouncemasters": "Bouncemasters",
+    "boxingrandom": "Boxing Random",
+    "buildnowgg": "BuildNow GG",
+    "cookieclicker": "Cookie Clicker",
+    "coreball": "Core Ball",
+    "crossyroad": "Crossy Road",
+    "cuphead": "Cuphead",
+    "cuttherope": "Cut the Rope",
+    "doodlejump": "Doodle Jump",
+    "doom": "DOOM",
+    "doom2": "DOOM II",
+    "driftboss": "Drift Boss",
+    "drifthunters": "Drift Hunters",
+    "escaperoad2": "Escape Road 2",
+    "escaperoad3": "Escape Road 3",
+    "fearstofathomhomealone": "Fears to Fathom: Home Alone",
+    "fnaf": "Five Nights at Freddy's",
+    "fnaf2": "Five Nights at Freddy's 2",
+    "fnaf3": "Five Nights at Freddy's 3",
+    "fnaf4": "Five Nights at Freddy's 4",
+    "fnaf4halloween": "FNAF 4: Halloween Edition",
+    "fnafps": "FNAF: Pizzeria Simulator",
+    "fnafsl": "FNAF: Sister Location",
+    "fnafucn": "Ultimate Custom Night",
+    "googlebaseball": "Google Baseball",
+    "granny3": "Granny 3",
+    "growagarden": "Grow a Garden",
+    "jellydrift": "Jelly Drift",
+    "melonplayground": "Melon Playground",
+    "retrobowl": "Retro Bowl",
+    "schoolboyrunaway": "Schoolboy Runaway",
+    "slenderman": "Slenderman",
+    "stickmanhook": "Stickman Hook",
+    "subwaysurferssanfrancisco": "Subway Surfers: San Francisco",
+    "survivalracev2": "Survival Race V2",
+    "ultrakill": "ULTRAKILL",
+  };
 
   const REPO = "Unblookk/G4m3";
-  const GAMES_DIR = "games";
+  const DIR = "games";
 
-  const grid = document.getElementById("grid");
-  const count = document.getElementById("count");
-  const searchBox = document.getElementById("search");
-  let all = [];
-
-  function prettyName(name) {
-    return name
-      .replace(/\.html?$/i, "")
-      .replace(/\s*\(\d+\)$/, "")
-      .replace(/^cl(?=[a-zA-Z])/, "")
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, c => c.toUpperCase())
-      .trim();
+  // ---------- names ----------
+  function baseName(file) {
+    return file.replace(/\.html?$/i, "").replace(/\s*\(\d+\)$/, "").replace(/^cl(?=[a-zA-Z])/, "");
   }
-  // A game can be a folder (games/name/index.html) or a single file (games/name.html)
-  const gamePath = g => g.file ? `${GAMES_DIR}/${encodeURIComponent(g.file)}` : `${GAMES_DIR}/${encodeURIComponent(g.folder)}/index.html`;
-  const thumbPath = g => g.file ? `${GAMES_DIR}/thumbs/${encodeURIComponent(g.file.replace(/\.html?$/i, ""))}.png` : `${GAMES_DIR}/${encodeURIComponent(g.folder)}/thumb.png`;
+  const keyOf = file => baseName(file).toLowerCase().replace(/[^a-z0-9]/g, "");
+  function niceName(file) {
+    const k = keyOf(file);
+    if (NAMES[k]) return NAMES[k];
+    return baseName(file)
+      .replace(/[-_]+/g, " ")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/([a-zA-Z])(\d)/g, "$1 $2")
+      .replace(/\s+/g, " ").trim()
+      .replace(/\b\w/g, c => c.toUpperCase());
+  }
 
-  async function loadGames() {
-    const list = GAMES.map(g => ({ name: g.name || prettyName(g.folder || g.file), folder: g.folder, file: g.file }));
-    try {
-      let items = null;
-      try { items = JSON.parse(sessionStorage.getItem("g4m3_items")); } catch (e) {}
-      if (!items) {
-        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${GAMES_DIR}`);
+  // ---------- storage ----------
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------- games ----------
+  let games = [];
+  const path = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/index.html` : `${DIR}/${encodeURIComponent(g.id)}`;
+  const thumb = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/thumb.png` : `${DIR}/thumbs/${encodeURIComponent(g.id.replace(/\.html?$/i, ""))}.png`;
+
+  async function load() {
+    let items = null;
+    try { items = JSON.parse(sessionStorage.getItem("g4m3_items")); } catch (e) {}
+    if (!items) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
         if (res.ok) {
           items = (await res.json())
             .filter(f => (f.type === "dir" && f.name !== "thumbs") || (f.type === "file" && /\.html?$/i.test(f.name)))
-            .map(f => ({ name: f.name, dir: f.type === "dir" }));
+            .map(f => ({ id: f.name, dir: f.type === "dir" }));
           try { sessionStorage.setItem("g4m3_items", JSON.stringify(items)); } catch (e) {}
         }
-      }
-      (items || []).forEach(it => {
-        if (list.some(g => g.folder === it.name || g.file === it.name)) return;
-        list.push(it.dir ? { name: prettyName(it.name), folder: it.name } : { name: prettyName(it.name), file: it.name });
-      });
-    } catch (e) {}
-    all = list.sort((a, b) => a.name.localeCompare(b.name));
+      } catch (e) {}
+    }
+    games = (items || []).map(it => ({ ...it, name: niceName(it.id) }))
+      .sort((a, b) => a.name.replace(/^the /i, "").localeCompare(b.name.replace(/^the /i, ""), undefined, { numeric: true }));
     render();
   }
 
-  function render() {
-    const q = searchBox.value.toLowerCase();
-    const shown = all.filter(g => g.name.toLowerCase().includes(q));
-    grid.innerHTML = "";
-    count.textContent = all.length ? `${shown.length} game${shown.length === 1 ? "" : "s"}` : "";
-    if (!all.length) {
-      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No games yet.<br>
-        Put game .html files (or folders) in <code>games/</code> and they will show up here.</div>`;
-      return;
-    }
-    shown.forEach(g => {
-      const card = document.createElement("div");
-      card.className = "card";
-      const thumb = document.createElement("div");
-      thumb.className = "thumb";
-      const img = document.createElement("img");
-      img.src = thumbPath(g);
-      img.alt = g.name;
-      img.onerror = () => { thumb.textContent = g.name; };
-      thumb.appendChild(img);
-      const info = document.createElement("div");
-      info.className = "info";
-      const h = document.createElement("h2");
-      h.textContent = g.name;
-      const btn = document.createElement("button");
-      btn.className = "btn";
-      btn.textContent = "Play";
-      btn.onclick = () => openGame(g);
-      thumb.style.cursor = "pointer";
-      thumb.onclick = () => openGame(g);
-      info.append(h, btn);
-      card.append(thumb, info);
-      grid.appendChild(card);
-    });
+  // ---------- covers ----------
+  function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+  function fontSize(name) {
+    const longest = Math.max(...name.split(" ").map(w => w.length));
+    if (longest > 11 || name.length > 26) return 13.5;
+    if (longest > 8 || name.length > 16) return 16.7;
+    return 20.5;
+  }
+  function cover(g) {
+    const b = document.createElement("button");
+    b.className = "cover";
+    b.title = g.name;
+    b.setAttribute("aria-label", "Play " + g.name);
+    const art = document.createElement("div");
+    art.className = "art p" + (hash(g.id) % 6);
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = g.name;
+    name.style.fontSize = fontSize(g.name) + "cqw";
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { b.classList.add("has-img"); b.prepend(img); };
+    img.src = thumb(g);
+    b.append(art, name);
+    b.onclick = () => openGame(g);
+    return b;
   }
 
-  function openGame(g) {
-    document.getElementById("title").textContent = g.name;
-    document.getElementById("frame").src = gamePath(g);
-    document.getElementById("player").classList.add("open");
+  // ---------- render ----------
+  const q = document.getElementById("q");
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    const list = term ? games.filter(g => g.name.toLowerCase().includes(term) || g.id.toLowerCase().includes(term)) : games;
+    const shelf = document.getElementById("shelf");
+    shelf.replaceChildren(...list.map(cover));
+    document.getElementById("allTitle").textContent = term ? "Results" : "All games";
+    document.getElementById("count").textContent = games.length ? list.length : "";
+    if (!games.length) {
+      shelf.innerHTML = '<p class="empty">No games found. Add .html files to the <b>games</b> folder in your repo and they will show up here.</p>';
+    } else if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = `Nothing matches "${q.value.trim()}". Try a shorter search.`;
+      shelf.replaceChildren(p);
+    }
+
+    const recentIds = store.get("g4m3_recent", []);
+    const recent = recentIds.map(id => games.find(g => g.id === id)).filter(Boolean);
+    const sec = document.getElementById("recent");
+    sec.hidden = !!term || recent.length === 0;
+    document.getElementById("recentShelf").replaceChildren(...recent.map(cover));
   }
-  function reloadGame() {
-    const f = document.getElementById("frame");
-    f.src = f.src;
+
+  // ---------- player ----------
+  const player = document.getElementById("player");
+  const frame = document.getElementById("frame");
+  let current = null;
+  function openGame(g) {
+    current = g;
+    document.getElementById("ptitle").textContent = g.name;
+    frame.src = path(g);
+    player.classList.add("open");
+    document.body.style.overflow = "hidden";
+    const r = store.get("g4m3_recent", []).filter(id => id !== g.id);
+    r.unshift(g.id);
+    store.set("g4m3_recent", r.slice(0, 12));
+    history.replaceState(null, "", "#" + encodeURIComponent(g.id));
+    frame.focus();
   }
   function closeGame() {
-    document.getElementById("frame").src = "about:blank";
-    document.getElementById("player").classList.remove("open");
+    frame.src = "about:blank";
+    player.classList.remove("open");
+    document.body.style.overflow = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    current = null;
+    render();
   }
-  function fullscreen() {
-    const f = document.getElementById("frame");
-    if (f.requestFullscreen) f.requestFullscreen();
-  }
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !document.fullscreenElement) closeGame();
-  });
-  searchBox.addEventListener("input", render);
+  function restartGame() { if (current) frame.src = path(current); }
+  function fullscreen() { (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame); }
 
-  loadGames();
+  document.getElementById("random").onclick = () => {
+    if (games.length) openGame(games[Math.floor(Math.random() * games.length)]);
+  };
+  q.addEventListener("input", render);
+  document.addEventListener("keydown", e => {
+    if (player.classList.contains("open")) {
+      if (e.key === "Escape" && !document.fullscreenElement) closeGame();
+      return;
+    }
+    if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; render(); q.blur(); }
+  });
+
+  load().then(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const g = id && games.find(x => x.id === id);
+    if (g) openGame(g);
+  });
 </script>
 </body>
 </html>
