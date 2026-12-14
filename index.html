@@ -515,7 +515,17 @@
   input[type="range"].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--white); }
   input[type="range"].rng::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--white); }
   .mu-vol { width: 100px; }
-  .mu-note { font-size: 11px; color: var(--g4); text-align: center; }
+  .mu-note { font-size: 12px; color: var(--g4); text-align: right; }
+  .mu-vid { position: fixed; right: 16px; bottom: 16px; z-index: 26; width: 356px; background: #0d0d0d; border: 1px solid var(--g3); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  body.mu-bar-on .mu-vid { bottom: 96px; }
+  .mu-vid.big { width: min(720px, calc(100vw - 32px)); }
+  .mu-vid-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; font-size: 12px; font-weight: 700; color: var(--g5); }
+  .mu-vid-top span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-vid-top div { display: flex; gap: 4px; flex-shrink: 0; }
+  .mu-vid-top button { background: var(--g2); border: 0; color: var(--white); font: 700 12px var(--font); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .mu-vid-top button:hover { background: var(--white); color: var(--black); }
+  .mu-vid-box { position: relative; aspect-ratio: 16 / 9; min-height: 200px; background: #000; }
+  .mu-vid-box iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 
   @media (max-width: 900px) {
     .mu-bar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -524,6 +534,8 @@
     #muShuf, #muRep { display: none; }
     .mu-now img { width: 48px; height: 48px; }
     .mu-hero img, .mu-hero .ph { width: 140px; height: 140px; }
+    .mu-vid { left: 12px; right: 12px; width: auto; }
+    body.mu-bar-on .mu-vid { bottom: 84px; }
   }
   @media (max-width: 720px) {
     .trk { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 10px; padding: 8px 4px; }
@@ -717,12 +729,15 @@
     <div class="mu-prog"><span id="muCur">0:00</span><input type="range" class="rng" id="muSeek" min="0" max="30" step="0.1" value="0" aria-label="Seek"><span id="muDur">0:30</span></div>
   </div>
   <div class="mu-right">
-    <div class="mu-note">30-second preview</div>
-    <button class="btn ghost" id="muFull" type="button">Full song</button>
+    <div class="mu-note" id="muNote"></div>
     <input type="range" class="rng mu-vol" id="muVol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
   </div>
 </div>
 <audio id="muAudio" preload="auto"></audio>
+<div class="mu-vid" id="muVid" hidden>
+  <div class="mu-vid-top"><span id="muVidTitle"></span><div><button type="button" id="muVidBig">Bigger</button><button type="button" id="muVidStop" aria-label="Stop music">Stop</button></div></div>
+  <div class="mu-vid-box"><div id="muYt"></div></div>
+</div>
 
 <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-label="Choose part of the screenshot">
   <div class="crop-bar">
@@ -856,6 +871,13 @@
   //     controls: [["Move", "Arrow keys"], ["Jump", "Z"], ["Shoot", "X"]]
   //   },
   // ==================================================================
+  // ==================================================================
+  // MUSIC: your free YouTube API key goes here so songs play in full.
+  // Example: const YOUTUBE_KEY = "AIzaSy...";
+  // Leave it empty to play 30-second previews instead.
+  // ==================================================================
+  const YOUTUBE_KEY = "AIzaSyDrZRam-bIlsD-LsDHzufRNOAYvUkUCAmU";
+
   const INFO = {
   };
 
@@ -2068,66 +2090,197 @@
     }
 
     // ---- playback ----
+    // Full songs play through a small YouTube player on the page (needs
+    // YOUTUBE_KEY at the top of the script). Without a key, or if YouTube
+    // has no match, the song plays as a 30-second Deezer preview instead.
+    let mode = "preview", ytPlayer = null, ytReady = null, ytPlaying = false, poll = null, ytOffUntil = store.get("g4m3_yt_off", 0);
+    const ytCache = () => store.get("g4m3_yt_ids", {});
+    const ytOn = () => !!YOUTUBE_KEY && Date.now() > ytOffUntil;
+    function loadYT() {
+      if (ytReady) return ytReady;
+      ytReady = new Promise(resolve => {
+        const fail = setTimeout(() => resolve(null), 15000);
+        const make = () => {
+          ytPlayer = new YT.Player("muYt", {
+            width: "356", height: "200",
+            playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+            events: {
+              onReady: () => { clearTimeout(fail); ytPlayer.setVolume(Math.round(store.get("g4m3_mu_vol", 0.8) * 100)); resolve(ytPlayer); },
+              onStateChange: ytState,
+              onError: ytError
+            }
+          });
+        };
+        if (window.YT && window.YT.Player) return make();
+        const prevCb = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { if (prevCb) try { prevCb(); } catch (e) {} make(); };
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = () => { clearTimeout(fail); resolve(null); };
+        document.head.append(s);
+      });
+      return ytReady;
+    }
+    function ytState(e) {
+      if (mode !== "yt") return;
+      if (e.data === 1) ytPlaying = true;
+      else if (e.data === 2 || e.data === 0 || e.data === -1) ytPlaying = false;
+      if (e.data === 0) next();
+      updateBar(); markRows();
+    }
+    function ytError() {
+      const t = queue[qi];
+      if (mode !== "yt" || !t || !t._cands) return;
+      t._ci = (t._ci || 0) + 1;
+      if (t._ci < t._cands.length) { ytPlayer.loadVideoById(t._cands[t._ci]); return; }
+      const c = ytCache(); delete c[t.id]; store.set("g4m3_yt_ids", c);
+      playPreview(t);
+    }
+    async function findVideos(t) {
+      const c = ytCache();
+      if (c[t.id] && c[t.id].length) return c[t.id];
+      const artist = t.artist.name.split(/,| feat\.| ft\.| & /i)[0].trim();
+      const q = `${artist} ${t.title} official audio`;
+      const url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&videoCategoryId=10&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(YOUTUBE_KEY);
+      const res = await fetch(url);
+      if (res.status === 403 || res.status === 429) {
+        let reason = ""; try { reason = JSON.stringify(await res.json()); } catch (e) {}
+        if (/quota/i.test(reason)) {
+          // daily limit reached: use previews until the limit resets (midnight Pacific time)
+          const d = new Date(); d.setUTCHours(32, 5, 0, 0); if (d < Date.now()) d.setUTCDate(d.getUTCDate() + 1);
+          ytOffUntil = d.getTime(); store.set("g4m3_yt_off", ytOffUntil);
+          toast("Full songs are paused until tomorrow (daily YouTube limit). Playing previews.");
+        } else toast("The YouTube key isn't working for this site. Playing previews.");
+        return [];
+      }
+      if (!res.ok) return [];
+      const data = await res.json();
+      const a = artist.toLowerCase(), ti = t.title.toLowerCase();
+      const bad = /\b(live|cover|karaoke|reaction|slowed|sped up|nightcore|8d|instrumental|remix|lyrics? video|tutorial|piano)\b/i;
+      const scored = (data.items || []).map(it => {
+        const title = (it.snippet.title || "").toLowerCase().replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+        const ch = (it.snippet.channelTitle || "").toLowerCase();
+        let s = 0;
+        if (ch.endsWith(" - topic") && ch.includes(a)) s += 8;
+        if (ch.replace(/\s/g, "").includes(a.replace(/\s/g, ""))) s += 4;
+        if (ch.includes("vevo")) s += 3;
+        if (/official (audio|music video|video|visualizer)/.test(title)) s += 3;
+        if (title.includes(ti)) s += 3;
+        if (title.includes(a)) s += 1;
+        if (bad.test(title) && !bad.test(ti)) s -= 7;
+        return { id: it.id.videoId, s };
+      }).filter(x => x.id).sort((p, q2) => q2.s - p.s);
+      const ids = scored.slice(0, 3).map(x => x.id);
+      if (ids.length) { c[t.id] = ids; const keys = Object.keys(c); if (keys.length > 2000) delete c[keys[0]]; store.set("g4m3_yt_ids", c); }
+      return ids;
+    }
     async function freshPreview(t) {
       try { const d = await dz("/track/" + t.id); if (d && d.preview) { t.preview = d.preview; return true; } } catch (e) {}
       return false;
     }
     function playList(list, i) { queue = list.slice(); qi = i; start(); }
-    async function start(retried) {
+    function stopAll() {
+      const a = audio(); a.pause();
+      if (ytPlayer && ytPlayer.stopVideo) { try { ytPlayer.stopVideo(); } catch (e) {} }
+      ytPlaying = false; clearInterval(poll);
+    }
+    function showVideo(on) { $("muVid").hidden = !on; }
+    async function start() {
       const t = queue[qi]; if (!t) return;
+      stopAll();
+      store.set("g4m3_mu_last", { queue: queue.slice(0, 100), qi });
+      updateBar(); markRows(); setMeta(t);
+      if (ytOn()) {
+        $("muNote").textContent = "Finding the full song...";
+        const [player, ids] = await Promise.all([loadYT(), findVideos(t).catch(() => [])]);
+        if (queue[qi] !== t) return;              // another song was picked meanwhile
+        if (player && ids.length) {
+          mode = "yt"; t._cands = ids; t._ci = 0;
+          showVideo(true);
+          player.loadVideoById(ids[0]);
+          clearInterval(poll); poll = setInterval(tick, 250);
+          updateBar(); return;
+        }
+      }
+      playPreview(t);
+    }
+    async function playPreview(t, retried) {
+      mode = "preview"; showVideo(false); clearInterval(poll);
+      if (ytPlayer && ytPlayer.stopVideo) { try { ytPlayer.stopVideo(); } catch (e) {} }
       const a = audio();
-      if (!t.preview || retried) { if (!(await freshPreview(t))) { toast("No preview for this song. Use Full song."); updateBar(); return; } }
+      if (!t.preview || retried) { if (!(await freshPreview(t))) { toast("This song can't be played right now."); updateBar(); return; } }
+      if (queue[qi] !== t) return;
       a.src = t.preview;
       try { await a.play(); }
-      catch (e) { if (!retried && e.name !== "NotAllowedError" && e.name !== "AbortError") return start(true); }
+      catch (e) { if (!retried && e.name !== "NotAllowedError" && e.name !== "AbortError") return playPreview(t, true); }
       updateBar(); markRows();
-      store.set("g4m3_mu_last", { queue: queue.slice(0, 100), qi });
-      if ("mediaSession" in navigator) {
-        try {
-          navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist.name, album: t.album.title, artwork: t.album.big ? [{ src: t.album.big, sizes: "1000x1000", type: "image/jpeg" }] : [] });
-          navigator.mediaSession.setActionHandler("nexttrack", next);
-          navigator.mediaSession.setActionHandler("previoustrack", prev);
-        } catch (e) {}
-      }
     }
-    function toggle() { const a = audio(); if (!a.src) { if (queue.length) start(); return; } if (a.paused) a.play().catch(() => {}); else a.pause(); }
+    function setMeta(t) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist.name, album: t.album.title, artwork: t.album.big ? [{ src: t.album.big, sizes: "1000x1000", type: "image/jpeg" }] : [] });
+        navigator.mediaSession.setActionHandler("nexttrack", next);
+        navigator.mediaSession.setActionHandler("previoustrack", prev);
+      } catch (e) {}
+    }
+    const isPlaying = () => mode === "yt" ? ytPlaying : !audio().paused;
+    const curTime = () => mode === "yt" ? (ytPlayer && ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() || 0 : 0) : audio().currentTime;
+    const curDur = () => mode === "yt" ? (ytPlayer && ytPlayer.getDuration ? ytPlayer.getDuration() || 0 : 0) : (isFinite(audio().duration) ? audio().duration : 30);
+    function tick() {
+      const d = curDur() || (queue[qi] && queue[qi].duration) || 0, c = curTime();
+      $("muSeek").max = d || 1; if (!$("muSeek").matches(":active")) $("muSeek").value = c;
+      $("muCur").textContent = fmt(c); $("muDur").textContent = fmt(d);
+    }
+    function seekTo(v) { if (mode === "yt") { if (ytPlayer) ytPlayer.seekTo(v, true); } else audio().currentTime = v; }
+    function setVolume(v) { audio().volume = v; if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(Math.round(v * 100)); store.set("g4m3_mu_vol", v); }
+    function toggle() {
+      if (!queue[qi]) return;
+      if (mode === "yt") {
+        if (!ytPlayer) return start();
+        if (ytPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+        return;
+      }
+      const a = audio();
+      if (!a.src) { start(); return; }
+      if (a.paused) a.play().catch(() => {}); else a.pause();
+    }
     function next() {
       if (!queue.length) return;
       if (shuffle && queue.length > 1) { let n; do { n = Math.floor(Math.random() * queue.length); } while (n === qi); qi = n; }
       else if (qi < queue.length - 1) qi++;
       else if (repeat) qi = 0;
-      else { audio().pause(); audio().currentTime = 0; updateBar(); return; }
+      else { stopAll(); showVideo(false); updateBar(); markRows(); return; }
       start();
     }
     function prev() {
-      const a = audio();
-      if (a.currentTime > 3 || qi <= 0) { a.currentTime = 0; return; }
+      if (curTime() > 3 || qi <= 0) { seekTo(0); return; }
       qi--; start();
     }
+    function stopMusic() { stopAll(); showVideo(false); updateBar(); markRows(); }
     function markRows() {
-      const cur = queue[qi], playing = !audio().paused;
+      const cur = queue[qi], playing = isPlaying();
       document.querySelectorAll("#muPage .trk").forEach(r => {
         const on = cur && +r.dataset.id === cur.id;
         r.classList.toggle("on", on);
         const pp = r.querySelector(".pp"); if (pp) pp.replaceChildren(svg(on && playing ? ICON.pause : ICON.play));
       });
     }
-    function fullSongUrl(t, where) {
-      const q = encodeURIComponent(t.artist.name + " " + t.title);
-      return where === "yt" ? "https://music.youtube.com/search?q=" + q : where === "sp" ? "https://open.spotify.com/search/" + q : "https://www.deezer.com/track/" + t.id;
-    }
     function updateBar() {
-      const t = queue[qi], bar = $("muBar"), a = audio();
+      const t = queue[qi], bar = $("muBar");
       bar.hidden = !t || view.page !== "music";
+      document.body.classList.toggle("mu-bar-on", !bar.hidden);
       if (!t) return;
+      const playing = isPlaying();
       $("muNow").replaceChildren(
         t.album.cover ? el("img", { src: t.album.cover, alt: "" }) : el("div", { style: "width:56px;height:56px" }),
         el("div", { class: "tx" }, el("b", { text: t.title }), el("span", { text: t.artist.name })),
         heartBtn(t));
-      $("muPlay").replaceChildren(svg(a.paused ? ICON.play : ICON.pause));
-      $("muPlay").setAttribute("aria-label", a.paused ? "Play" : "Pause");
+      $("muPlay").replaceChildren(svg(playing ? ICON.pause : ICON.play));
+      $("muPlay").setAttribute("aria-label", playing ? "Pause" : "Play");
       $("muShuf").classList.toggle("on", shuffle);
       $("muRep").classList.toggle("on", repeat);
+      $("muNote").textContent = mode === "yt" ? "Full song" : (YOUTUBE_KEY ? "30-second preview" : "30-second preview (add a YouTube key for full songs)");
+      $("muVidTitle").textContent = t.title + " · " + t.artist.name;
     }
 
     // ---- pages ----
@@ -2282,34 +2435,20 @@
       const a = audio();
       a.volume = store.get("g4m3_mu_vol", 0.8);
       $("muVol").value = a.volume;
-      a.addEventListener("play", () => { updateBar(); markRows(); });
-      a.addEventListener("pause", () => { updateBar(); markRows(); });
-      a.addEventListener("ended", next);
-      a.addEventListener("error", () => { if (queue[qi] && a.src) start(true); });
-      a.addEventListener("timeupdate", () => {
-        const d = a.duration && isFinite(a.duration) ? a.duration : 30;
-        $("muSeek").max = d; if (!$("muSeek").matches(":active")) $("muSeek").value = a.currentTime;
-        $("muCur").textContent = fmt(a.currentTime); $("muDur").textContent = fmt(d);
-      });
-      $("muSeek").oninput = () => { a.currentTime = +$("muSeek").value; };
-      $("muVol").oninput = () => { a.volume = +$("muVol").value; store.set("g4m3_mu_vol", a.volume); };
+      a.addEventListener("play", () => { if (mode === "preview") { updateBar(); markRows(); } });
+      a.addEventListener("pause", () => { if (mode === "preview") { updateBar(); markRows(); } });
+      a.addEventListener("ended", () => { if (mode === "preview") next(); });
+      a.addEventListener("error", () => { if (mode === "preview" && queue[qi] && a.src) playPreview(queue[qi], true); });
+      a.addEventListener("timeupdate", () => { if (mode === "preview") tick(); });
+      $("muSeek").oninput = () => seekTo(+$("muSeek").value);
+      $("muVol").oninput = () => setVolume(+$("muVol").value);
+      $("muVidBig").onclick = () => { const v = $("muVid"); v.classList.toggle("big"); $("muVidBig").textContent = v.classList.contains("big") ? "Smaller" : "Bigger"; };
+      $("muVidStop").onclick = stopMusic;
       $("muPlay").onclick = toggle;
       $("muNext").onclick = next;
       $("muPrev").onclick = prev;
       $("muShuf").onclick = () => { shuffle = !shuffle; updateBar(); };
       $("muRep").onclick = () => { repeat = !repeat; updateBar(); };
-      $("muFull").onclick = ev => {
-        const t = queue[qi]; if (!t) return;
-        closeMenus();
-        const r = ev.currentTarget.getBoundingClientRect();
-        const m = el("div", { class: "mu-menu", role: "menu" },
-          el("div", { class: "lbl", text: "Play the full song on" }),
-          ...[["Spotify", "sp"], ["YouTube Music", "yt"], ["Deezer", "dz"]].map(([n, k]) => el("button", { type: "button", role: "menuitem", text: n, onclick: () => { window.open(fullSongUrl(t, k), "_blank", "noopener"); closeMenus(); } })));
-        document.body.append(m);
-        m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px";
-        m.style.top = (r.top - m.offsetHeight - 8) + "px";
-        setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { closeMenus(); document.removeEventListener("click", off); } }), 0);
-      };
       document.querySelectorAll("#muPage .mu-tabs button").forEach(b => b.onclick = () => setTab(b.dataset.mu));
       document.addEventListener("keydown", e => {
         if (view.page !== "music" || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
@@ -2320,7 +2459,7 @@
     }
     return {
       open() { build(); render(); updateBar(); },
-      leave() { $("muBar").hidden = true; closeMenus(); }
+      leave() { $("muBar").hidden = true; document.body.classList.remove("mu-bar-on"); closeMenus(); }
     };
   })();
 
