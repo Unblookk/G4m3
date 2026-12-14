@@ -196,7 +196,7 @@
   .chat-item:hover .del, .chat-item .del:focus-visible { opacity: 1; }
   .chat-item .del:hover { color: var(--white); background: var(--g3); }
 
-  .ai-main { display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .ai-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
   .ai-scroll { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
   .ai-thread { max-width: 780px; margin: 0 auto; padding: 32px 24px 24px; }
   .ai-empty { max-width: 780px; margin: 0 auto; padding: clamp(48px, 12vh, 140px) 24px 24px; }
@@ -254,6 +254,21 @@
   .composer { padding: 10px 24px 18px; background: linear-gradient(to bottom, transparent, var(--black) 30%); }
   .composer .box { max-width: 780px; margin: 0 auto; background: var(--g1); border: 1px solid var(--g2); border-radius: 22px; padding: 10px; }
   .composer .row-in { display: flex; align-items: flex-end; gap: 6px; }
+  .mkb { min-width: 0; max-width: 780px; margin: 0 auto 10px; background: var(--g1); border: 1px solid var(--g2); border-radius: 18px; padding: 10px; }
+  .mkb-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .mkb-tabs button { background: none; border: 0; color: var(--g4); font: 700 13px var(--font); padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .mkb-tabs button:hover { color: var(--white); }
+  .mkb-tabs button[aria-selected="true"] { background: var(--white); color: var(--black); }
+  .mkb-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; max-height: 196px; overflow-y: auto; }
+  .mkb .k { height: 42px; border: 0; border-radius: 10px; background: var(--g2); color: var(--white); font: 500 18px "Cambria Math", "STIX Two Math", "Times New Roman", serif; cursor: pointer; padding: 0 6px; white-space: nowrap; }
+  .mkb .k.word { font: 600 14px var(--font); grid-column: span 2; }
+  .mkb .k:hover { background: var(--g3); }
+  .mkb .k:active { transform: translateY(1px); }
+  .mkb-ctl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,2fr); gap: 6px; margin-top: 8px; }
+  .mkb-ctl .k { font: 700 14px var(--font); }
+  .mkb-ctl .k.solve { background: var(--white); color: var(--black); }
+  .mkb-ctl .k.solve:hover { background: #dcdcdc; }
+  #aiKeys[aria-expanded="true"] { background: var(--white); color: var(--black); }
   .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: var(--g5); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
   .icon-btn:hover { background: var(--g2); color: var(--white); }
   .icon-btn svg { width: 20px; height: 20px; }
@@ -289,7 +304,7 @@
   .ai-toggle { padding: 7px 16px; font-size: 14px; }
 
   @media (max-width: 900px) {
-    .ai { grid-template-columns: 1fr; }
+    .ai { grid-template-columns: minmax(0, 1fr); }
     .ai-side { display: none; position: absolute; z-index: 5; inset: 0 auto 0 0; width: 280px; background: var(--black); }
     .ai.side-open .ai-side { display: flex; }
     .ai-mtop { display: flex; padding: 10px 16px; border-bottom: 1px solid var(--g2); }
@@ -384,6 +399,17 @@
         <div class="ai-mtop"><button class="btn ghost ai-toggle" id="aiToggle" type="button">Chats</button></div>
         <div class="ai-scroll" id="aiScroll"></div>
         <form class="composer" id="composer">
+          <div class="mkb" id="mkb" hidden>
+            <div class="mkb-tabs" id="mkbTabs" role="tablist" aria-label="Symbol groups"></div>
+            <div class="mkb-keys" id="mkbKeys"></div>
+            <div class="mkb-ctl">
+              <button type="button" class="k" data-act="left" aria-label="Move left">&larr;</button>
+              <button type="button" class="k" data-act="right" aria-label="Move right">&rarr;</button>
+              <button type="button" class="k" data-act="back" aria-label="Delete">Delete</button>
+              <button type="button" class="k" data-act="clear">Clear</button>
+              <button type="button" class="k solve" data-act="send">Solve</button>
+            </div>
+          </div>
           <div class="box">
             <div class="att" id="attRow" hidden></div>
             <div class="row-in">
@@ -392,6 +418,9 @@
             </button>
             <button class="icon-btn" id="aiShot" type="button" aria-label="Take a screenshot" title="Take a screenshot">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <button class="icon-btn" id="aiKeys" type="button" aria-label="Math keyboard" title="Math keyboard" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 8.5h3M9 7v3M13.5 8.5h3M7.5 15.5l3 0M13.5 14l3 3M16.5 14l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </button>
             <input type="file" id="aiFile" accept="image/*" multiple hidden>
             <textarea id="aiInput" rows="1" placeholder="Ask anything, or paste a screenshot" aria-label="Message"></textarea>
@@ -1012,9 +1041,19 @@
     function mathEngine(raw) {
       if (typeof nerdamer === "undefined") return null;
       let s = " " + raw.trim() + " ";
-      s = s.replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√\(/g, "sqrt(").replace(/π/g, "pi");
+      const SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-", "ⁿ": "n", "ˣ": "x" };
+      s = s.replace(/[×·∙⋅]/g, "*").replace(/[÷∕]/g, "/").replace(/[−–—]/g, "-").replace(/[﹦＝]/g, "=")
+        .replace(/(sin|cos|tan|sec|csc|cot)⁻¹/g, "a$1")
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣ]+/g, m => "^(" + [...m].map(c => SUP[c]).join("") + ")")
+        .replace(/√\(/g, "sqrt(").replace(/∛\(/g, "cbrt(")
+        .replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/∛\s*([a-z0-9.]+)/gi, "cbrt($1)")
+        .replace(/\|([^|]+)\|/g, "abs($1)")
+        .replace(/½/g, "(1/2)").replace(/⅓/g, "(1/3)").replace(/⅔/g, "(2/3)").replace(/¼/g, "(1/4)").replace(/¾/g, "(3/4)").replace(/⅕/g, "(1/5)").replace(/⅛/g, "(1/8)")
+        .replace(/π/g, "pi").replace(/∞/g, "Infinity").replace(/θ/g, "theta")
+        .replace(/(\d+(?:\.\d+)?)\s*°/g, "($1*pi/180)")
+        .replace(/∫/g, " integrate ").replace(/\bln\(/g, "log(");
       const lower = s.toLowerCase();
-      const words = lower.replace(/sqrt|sin|cos|tan|log|ln|exp|abs|pi|asin|acos|atan|sec|csc|cot/g, "").match(/[a-z]{3,}/g) || [];
+      const words = lower.replace(/sqrt|cbrt|asin|acos|atan|sin|cos|tan|log|ln|exp|abs|pi|sec|csc|cot|theta|infinity/g, "").match(/[a-z]{3,}/g) || [];
       const KEY = /^(solve|find|calculate|compute|evaluate|simplify|what|is|the|of|for|and|derivative|differentiate|integrate|integral|expand|factor|factorise|factorize|value|equation|equals|answer|please|whats|x|y|respect|to|with|d|dx|dy|dz|dt|from)$/;
       if (words.some(w => !KEY.test(w))) return null;          // looks like a normal sentence, leave it to the AI
       let op = "solve";
@@ -1036,7 +1075,7 @@
         .replace(/\b(please|solve|find|calculate|compute|evaluate|simplify|what's|whats|what|is|the|of|derivative|differentiate|integrate|integral|expand|factorise|factorize|factor|value|equation|answer|dx)\b/gi, " ")
         .replace(/[?:]/g, " ").replace(/\s+/g, " ").trim().replace(/[.,;]+$/, "");
       if (!expr || !/[0-9a-z]/i.test(expr)) return null;
-      const clean = t => t.replace(/\\mathrm\{log\}/g, "\\ln").replace(/\\mathrm\{(sin|cos|tan|ln|exp|sec|csc|cot|asin|acos|atan)\}/g, "\\$1")
+      const clean = t => t.replace(/\\mathrm\{log\}/g, "\\ln").replace(/\\mathrm\{a(sin|cos|tan)\}/g, "\\arc$1").replace(/\\a(sin|cos|tan)\b/g, "\\arc$1").replace(/(?<!\\)\btheta\b/g, "\\theta").replace(/\\mathrm\{(sin|cos|tan|ln|exp|sec|csc|cot|asin|acos|atan)\}/g, "\\$1")
         .replace(/(\d) \\cdot (?=[a-zA-Z\\(])/g, "$1").replace(/ \\cdot (?=\\left\()/g, "");
       const tex = t => { try { return clean(nerdamer(t).toTeX()); } catch (e) { return String(t); } };
       // exact roots for polynomials up to degree 2, rational roots for higher degrees, numeric for the rest
@@ -1074,8 +1113,9 @@
           const uniq = [...new Set(sols.map(x => nerdamer(x).toString()))];
           const val = x => { try { const n = Number(nerdamer(x).evaluate().text("decimals")); return isFinite(n) ? n : Infinity; } catch (e) { return Infinity; } };
           uniq.sort((p, q) => val(p) - val(q));
-          const out = uniq.length ? uniq.map(x => `${v} = ${tex(x)}`).join(",\\quad ") : "\\text{No solution}";
-          const approx = uniq.map(x => { try { if (/\bi\b/.test(x)) return null; const n = Number(nerdamer(x).evaluate().text("decimals")); return isFinite(n) && String(+n.toFixed(6)) !== x ? `${v} \\approx ${+n.toFixed(6)}` : null; } catch (e) { return null; } }).filter(Boolean);
+          const vt = v === "theta" ? "\\theta" : v;
+      const out = uniq.length ? uniq.map(x => `${vt} = ${tex(x)}`).join(",\\quad ") : "\\text{No solution}";
+          const approx = uniq.map(x => { try { if (/\bi\b/.test(x)) return null; const n = Number(nerdamer(x).evaluate().text("decimals")); return isFinite(n) && String(+n.toFixed(6)) !== x ? `${vt} \\approx ${+n.toFixed(6)}` : null; } catch (e) { return null; } }).filter(Boolean);
           return { kind: "Solution", input: eq.split("=").map(tex).join(" = "), out, approx: approx.length ? approx.join(",\\quad ") : "" };
         }
         if (eqs.length) return null;
@@ -1098,7 +1138,10 @@
           const exact = nerdamer(e).toString();
           let num = null;
           try { num = typeof math !== "undefined" ? math.format(math.evaluate(e.replace(/\bln\(/g, "log(")), { precision: 12 }) : nerdamer(e).evaluate().text("decimals"); } catch (er) {}
-          return { kind: "Result", input: e.replace(/\*/g, " \\times ").replace(/sqrt\(([^()]*)\)/g, "\\sqrt{$1}"), out: exact !== num && num != null && !/^-?\d+$/.test(exact) ? `${tex(exact)} \\approx ${num}` : (num ?? tex(exact)) };
+          const rawTex = e.replace(/\(\s*([\d.]+)\s*\*\s*pi\s*\/\s*180\s*\)/g, "$1^\\circ")
+        .replace(/cbrt\(([^()]*)\)/g, "\\sqrt[3]{$1}").replace(/sqrt\(([^()]*)\)/g, "\\sqrt{$1}").replace(/abs\(([^()]*)\)/g, "\\left|$1\\right|")
+        .replace(/\ba(sin|cos|tan)\(/g, "\\$1^{-1}(").replace(/\b(sin|cos|tan|sec|csc|cot|log)\(/g, "\\$1(").replace(/\bpi\b/g, "\\pi").replace(/\*/g, " \\times ");
+      return { kind: "Result", input: rawTex, out: exact !== num && num != null && !/^-?\d+$/.test(exact) ? `${tex(exact)} \\approx ${num}` : (num ?? tex(exact)) };
         }
         return { kind: "Simplified", input: tex(e), out: tex(nerdamer.simplify ? nerdamer.simplify(e).toString() : nerdamer(e).toString()) };
       } catch (err) { return null; }
@@ -1481,6 +1524,62 @@
       $("cropUse").onclick = () => rect && finish(rect);
     }
 
+    // ---- math keyboard ----
+    // "‸" marks where the cursor goes after a key is pressed.
+    const KEYS = {
+      "Basic": ["7", "8", "9", "÷", "(", ")", "4", "5", "6", "×", "x", "y", "1", "2", "3", "−", "^", "=", "0", ".", ",", "+", "²", "³", "π", "e", "%", "!"],
+      "Algebra": [["a/b", "(‸)/()"], ["√", "√(‸)"], ["∛", "∛(‸)"], ["xⁿ", "^(‸)"], ["|x|", "|‸|"], "±", "≠", "<", ">", "≤", "≥", "≈", "∝", ["log", "log(‸)"], ["ln", "ln(‸)"], ["eˣ", "e^(‸)"], ["10ˣ", "10^(‸)"], "z", "a", "b", "c", "n", ["solve", "solve ‸"], ["factor", "factor ‸"], ["expand", "expand ‸"], ["simplify", "simplify ‸"]],
+      "Calculus": [["∫", "∫ (‸) dx"], ["∫ₐᵇ", "∫ (‸) dx from  to "], ["d/dx", "d/dx (‸)"], ["lim", "lim x→‸ "], "Σ", "∏", "∞", "→", "dx", "dy", "dt", "∂", "∇", "′", "″", ["derivative", "derivative of ‸"], ["integral", "integral of ‸"]],
+      "Trig": [["sin", "sin(‸)"], ["cos", "cos(‸)"], ["tan", "tan(‸)"], ["csc", "csc(‸)"], ["sec", "sec(‸)"], ["cot", "cot(‸)"], ["sin⁻¹", "sin⁻¹(‸)"], ["cos⁻¹", "cos⁻¹(‸)"], ["tan⁻¹", "tan⁻¹(‸)"], "π", "θ", "°", "α", "β", "∠", "△", "⊥", "∥"],
+      "Greek": ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "λ", "μ", "ν", "ξ", "π", "ρ", "σ", "τ", "φ", "χ", "ψ", "ω", "Γ", "Δ", "Θ", "Λ", "Σ", "Φ", "Ψ", "Ω"],
+      "Powers": ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹", "⁻", "⁺", "ⁿ", "ˣ", "₀", "₁", "₂", "₃", "₄", "ₙ", ["x²", "x²"], ["x³", "x³"], ["x⁻¹", "x⁻¹"], ["½", "1/2"], ["⅓", "1/3"], ["¼", "1/4"], ["¾", "3/4"]],
+      "Sets & logic": ["∈", "∉", "⊂", "⊆", "∪", "∩", "∅", "ℝ", "ℕ", "ℤ", "ℚ", "ℂ", "∀", "∃", "¬", "∧", "∨", "⇒", "⇔", "∴", "∵", "≡", "{", "}", "[", "]"]
+    };
+    let kbTab = "Basic";
+    function insertAtCursor(str) {
+      const t = $("aiInput");
+      const caret = str.indexOf("‸");
+      const clean = str.replace("‸", "");
+      const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? t.value.length;
+      t.value = t.value.slice(0, a) + clean + t.value.slice(b);
+      const pos = a + (caret >= 0 ? caret : clean.length);
+      t.focus(); t.setSelectionRange(pos, pos);
+      autosize(); updateSend();
+    }
+    function renderKeyboard() {
+      $("mkbTabs").replaceChildren(...Object.keys(KEYS).map(name => el("button", {
+        type: "button", role: "tab", "aria-selected": String(name === kbTab), text: name,
+        onclick: () => { kbTab = name; renderKeyboard(); }
+      })));
+      $("mkbKeys").replaceChildren(...KEYS[kbTab].map(k => {
+        const [label, ins] = Array.isArray(k) ? k : [k, k];
+        const isWord = /^[a-z]{3,}$/i.test(label) && label.length > 4;
+        return el("button", { type: "button", class: "k" + (isWord ? " word" : ""), text: label, title: ins.replace("‸", ""),
+          onmousedown: e => e.preventDefault(), onclick: () => insertAtCursor(ins) });
+      }));
+    }
+    function setKeyboard(open) {
+      $("mkb").hidden = !open;
+      $("aiKeys").setAttribute("aria-expanded", String(open));
+      // on phones, keep the phone's own keyboard closed while ours is open
+      if (window.matchMedia("(pointer: coarse)").matches) $("aiInput").setAttribute("inputmode", open ? "none" : "text");
+      store.set("g4m3_mkb", open);
+      if (open) renderKeyboard();
+    }
+    function keyboardControl(act) {
+      const t = $("aiInput");
+      const a = t.selectionStart, b = t.selectionEnd;
+      if (act === "left") t.setSelectionRange(Math.max(0, a - 1), Math.max(0, a - 1));
+      if (act === "right") t.setSelectionRange(Math.min(t.value.length, b + 1), Math.min(t.value.length, b + 1));
+      if (act === "back") {
+        if (a !== b) { t.value = t.value.slice(0, a) + t.value.slice(b); t.setSelectionRange(a, a); }
+        else if (a > 0) { const chars = [...t.value.slice(0, a)]; chars.pop(); const head = chars.join(""); t.value = head + t.value.slice(a); t.setSelectionRange(head.length, head.length); }
+      }
+      if (act === "clear") t.value = "";
+      if (act === "send") { send(); return; }
+      t.focus(); autosize(); updateSend();
+    }
+
     function send() {
       if (busy) return;
       const input = $("aiInput");
@@ -1520,6 +1619,9 @@
       $("newChat").onclick = () => { if (busy) return; currentId = null; renderAll(); $("ai").classList.remove("side-open"); input.focus(); };
       $("aiToggle").onclick = () => $("ai").classList.toggle("side-open");
       $("aiAttach").onclick = () => $("aiFile").click();
+      $("aiKeys").onclick = () => setKeyboard($("mkb").hidden);
+      document.querySelectorAll(".mkb-ctl .k").forEach(k => { k.onmousedown = e => e.preventDefault(); k.onclick = () => keyboardControl(k.dataset.act); });
+      if (store.get("g4m3_mkb", false)) setKeyboard(true);
       $("aiFile").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
       if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) $("aiShot").hidden = true;
       $("aiShot").onclick = takeScreenshot;
