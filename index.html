@@ -415,6 +415,122 @@
     .bx-hint span { white-space: normal; }
   }
 
+  /* ---------- music ---------- */
+  body.mu-mode main { padding-bottom: 120px; }
+  .mu-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0 8px; flex-wrap: wrap; }
+  .mu-brand { font-weight: 900; font-stretch: 125%; font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -0.03em; }
+  .mu-brand span { font-weight: 500; font-stretch: 100%; color: var(--g4); letter-spacing: 0; margin-left: 4px; }
+  .mu-tabs { display: flex; gap: 4px; background: var(--g1); padding: 4px; border-radius: 999px; }
+  .mu-tabs button { background: none; border: 0; color: var(--g4); font: 700 14px var(--font); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .mu-tabs button:hover { color: var(--white); }
+  .mu-tabs button[aria-selected="true"] { background: var(--white); color: var(--black); }
+  .mu-search { position: relative; margin: 22px 0 8px; max-width: 720px; }
+  .mu-search input { width: 100%; height: 56px; border-radius: 999px; border: 1px solid var(--g3); background: var(--g1); color: var(--white); padding: 0 24px 0 54px; font: 500 17px var(--font); }
+  .mu-search input:focus { outline: none; border-color: var(--white); }
+  .mu-search svg { position: absolute; left: 21px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--g4); }
+  .mu-sec { margin-top: 40px; }
+  .mu-sec .head { margin-bottom: 14px; }
+  .mu-sub { color: var(--g4); font-size: 14px; margin-top: -8px; margin-bottom: 14px; }
+  .mu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 2px 28px; }
+  .trk { display: grid; grid-template-columns: 28px 48px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .trk:hover, .trk:focus-within { background: var(--g1); }
+  .trk.on { background: var(--g2); }
+  .trk .n { color: var(--g4); font-weight: 700; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+  .trk.on .n { color: var(--white); }
+  .trk .cv { width: 48px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--g2); position: relative; }
+  .trk .cv img { width: 100%; height: 100%; object-fit: cover; }
+  .trk .cv .pp { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); opacity: 0; }
+  .trk:hover .cv .pp, .trk.on .cv .pp { opacity: 1; }
+  .trk .cv .pp svg { width: 20px; height: 20px; color: var(--white); }
+  .trk .tx { min-width: 0; }
+  .trk .ti { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .trk .ar { color: var(--g4); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .trk .ar button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+  .trk .ar button:hover { color: var(--white); text-decoration: underline; }
+  .ex { display: inline-grid; place-items: center; min-width: 16px; height: 16px; border-radius: 3px; background: var(--g3); color: var(--g5); font: 800 10px var(--font); flex-shrink: 0; }
+  .trk .act { display: flex; align-items: center; gap: 2px; }
+  .trk .du { color: var(--g4); font-size: 13px; font-variant-numeric: tabular-nums; width: 40px; text-align: right; }
+  .ib { width: 34px; height: 34px; border-radius: 50%; border: 0; background: none; color: var(--g4); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .ib:hover { color: var(--white); background: var(--g2); }
+  .ib svg { width: 18px; height: 18px; }
+  .ib.liked { color: var(--white); }
+  .mu-artists { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 18px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .mu-artist { background: none; border: 0; color: var(--g5); cursor: pointer; text-align: center; font: 700 14px var(--font); }
+  .mu-artist img { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; background: var(--g2); display: block; margin-bottom: 10px; transition: transform .2s; }
+  .mu-artist:hover { color: var(--white); }
+  .mu-artist:hover img { transform: scale(1.03); }
+  .mu-albums { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 16px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .mu-album { background: none; border: 0; color: var(--white); cursor: pointer; text-align: left; font: inherit; }
+  .mu-album img { width: 168px; height: 168px; border-radius: 10px; object-fit: cover; background: var(--g2); display: block; margin-bottom: 10px; }
+  .mu-album b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-album span { display: block; font-size: 13px; color: var(--g4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-hero { display: flex; align-items: flex-end; gap: 28px; padding: 32px 0 8px; flex-wrap: wrap; }
+  .mu-hero img, .mu-hero .ph { width: 200px; height: 200px; object-fit: cover; background: var(--g2); box-shadow: 0 20px 60px rgba(0,0,0,.6); flex-shrink: 0; }
+  .mu-hero .ph { display: grid; place-items: center; font: 900 64px var(--font); font-stretch: 125%; }
+  .mu-hero .round { border-radius: 50%; }
+  .mu-hero .sq { border-radius: 12px; }
+  .mu-hero .kind { color: var(--g4); font-weight: 700; font-size: 14px; }
+  .mu-hero h1 { font-weight: 900; font-stretch: 80%; font-size: clamp(40px, 6vw, 84px); line-height: .92; letter-spacing: -0.015em; margin: 6px 0 10px; text-wrap: balance; }
+  .mu-hero .info { color: var(--g5); font-size: 15px; }
+  .mu-actions { display: flex; gap: 10px; margin: 24px 0 8px; flex-wrap: wrap; align-items: center; }
+  .mu-empty { color: var(--g4); padding: 36px 0; font-size: 16px; line-height: 1.6; }
+  .mu-pls { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+  .mu-pl { background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 12px; cursor: pointer; text-align: left; color: var(--white); font: inherit; }
+  .mu-pl:hover { border-color: var(--g3); background: #161616; }
+  .mu-pl .mosaic { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--g2); display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+  .mu-pl .mosaic img { width: 100%; height: 100%; object-fit: cover; }
+  .mu-pl .mosaic.one { grid-template-columns: 1fr; }
+  .mu-pl .mosaic .ph { grid-column: 1 / -1; display: grid; place-items: center; font: 900 40px var(--font); color: var(--g4); }
+  .mu-pl b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-pl span { color: var(--g4); font-size: 13px; }
+  .mu-new { display: flex; gap: 8px; margin-bottom: 22px; max-width: 520px; }
+  .mu-new input { flex: 1; height: 42px; border-radius: 999px; border: 1px solid var(--g3); background: var(--g1); color: var(--white); padding: 0 18px; font: 500 15px var(--font); }
+  .mu-new input:focus { outline: none; border-color: var(--white); }
+  .mu-menu { position: fixed; z-index: 60; background: #161616; border: 1px solid var(--g3); border-radius: 12px; padding: 6px; min-width: 220px; max-height: 320px; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .mu-menu .lbl { color: var(--g4); font-size: 12px; font-weight: 700; padding: 8px 10px 4px; }
+  .mu-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--g5); font: 600 14px var(--font); padding: 9px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-menu button:hover { background: var(--g2); color: var(--white); }
+  .mu-toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 70; background: var(--white); color: var(--black); font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .mu-skel { height: 64px; border-radius: 10px; background: linear-gradient(90deg, var(--g1) 25%, #181818 50%, var(--g1) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .mu-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(10,10,10,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-top: 1px solid var(--g2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px clamp(12px, 2vw, 24px); }
+  .mu-bar[hidden] { display: none; }
+  .mu-now { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mu-now img { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--g2); flex-shrink: 0; }
+  .mu-now .tx { min-width: 0; }
+  .mu-now b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-now span { display: block; font-size: 13px; color: var(--g4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .mu-ctl .row { display: flex; align-items: center; gap: 10px; }
+  .mu-play { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--white); color: var(--black); display: grid; place-items: center; cursor: pointer; }
+  .mu-play:hover { transform: scale(1.05); }
+  .mu-play svg { width: 20px; height: 20px; }
+  .ib.on { color: var(--white); }
+  .mu-prog { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; font-size: 12px; color: var(--g4); font-variant-numeric: tabular-nums; }
+  .mu-prog input { flex: 1; }
+  .mu-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+  .mu-right .btn { padding: 8px 14px; font-size: 13px; }
+  input[type="range"].rng { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; background: var(--g3); outline: none; cursor: pointer; }
+  input[type="range"].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--white); }
+  input[type="range"].rng::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--white); }
+  .mu-vol { width: 100px; }
+  .mu-note { font-size: 11px; color: var(--g4); text-align: center; }
+
+  @media (max-width: 900px) {
+    .mu-bar { grid-template-columns: minmax(0, 1fr) auto; }
+    .mu-right { display: none; }
+    .mu-prog { display: none; }
+    #muShuf, #muRep { display: none; }
+    .mu-now img { width: 48px; height: 48px; }
+    .mu-hero img, .mu-hero .ph { width: 140px; height: 140px; }
+  }
+  @media (max-width: 720px) {
+    .trk { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 10px; padding: 8px 4px; }
+    .trk .du, .trk .act .add { display: none; }
+    .mu-tabs button { padding: 7px 12px; }
+  }
+
   @media (max-width: 900px) {
     .feature { grid-template-columns: 1fr; }
     .feature .shot { aspect-ratio: 16 / 9; margin-bottom: 0; }
@@ -446,6 +562,7 @@
     <button type="button" id="navHome">Home</button>
     <button type="button" id="navGames">Games</button>
     <button type="button" id="navAi">AI</button>
+    <button type="button" id="navMu">Music</button>
     <button type="button" id="navBx">Browser</button>
   </nav>
 </header>
@@ -485,7 +602,20 @@
   <!-- GAME PAGE -->
   <div id="gamePage" hidden></div>
 
-<!-- BROWSER -->
+<!-- MUSIC -->
+  <div id="muPage" hidden>
+    <div class="mu-top">
+      <div class="mu-brand">G4M3<span>Music</span></div>
+      <div class="mu-tabs" role="tablist" aria-label="Music sections">
+        <button type="button" role="tab" data-mu="home">Home</button>
+        <button type="button" role="tab" data-mu="liked">Liked songs</button>
+        <button type="button" role="tab" data-mu="playlists">Playlists</button>
+      </div>
+    </div>
+    <div id="muView"></div>
+  </div>
+
+  <!-- BROWSER -->
   <div id="bxPage" hidden>
     <div class="bx">
       <div class="bx-tabs" id="bxTabs" role="tablist" aria-label="Tabs"></div>
@@ -573,6 +703,26 @@
   </div>
   <iframe class="frame" id="frame" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
 </div>
+
+<div class="mu-bar" id="muBar" hidden>
+  <div class="mu-now" id="muNow"></div>
+  <div class="mu-ctl">
+    <div class="row">
+      <button class="ib" id="muShuf" type="button" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c4 0 5 10 9 10H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.4-1.2 3.3-2.8M14 9.8C14.9 8.2 15.9 7 17.3 7H20M17 4l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="ib" id="muPrev" type="button" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.5v13a.8.8 0 0 1-1.2.7L8.5 12.7a.8.8 0 0 1 0-1.4l9.3-6.5a.8.8 0 0 1 1.2.7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button class="mu-play" id="muPlay" type="button" aria-label="Play"></button>
+      <button class="ib" id="muNext" type="button" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.5v13a.8.8 0 0 0 1.2.7l9.3-6.5a.8.8 0 0 0 0-1.4L6.2 4.8A.8.8 0 0 0 5 5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button class="ib" id="muRep" type="button" aria-label="Repeat" title="Repeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="mu-prog"><span id="muCur">0:00</span><input type="range" class="rng" id="muSeek" min="0" max="30" step="0.1" value="0" aria-label="Seek"><span id="muDur">0:30</span></div>
+  </div>
+  <div class="mu-right">
+    <div class="mu-note">30-second preview</div>
+    <button class="btn ghost" id="muFull" type="button">Full song</button>
+    <input type="range" class="rng mu-vol" id="muVol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+  </div>
+</div>
+<audio id="muAudio" preload="auto"></audio>
 
 <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-label="Choose part of the screenshot">
   <div class="crop-bar">
@@ -1781,6 +1931,399 @@
     };
   })();
 
+  // ---------- music ----------
+  // Song data and 30-second previews come from Deezer's free public API
+  // (no account or key). The charts are live, so "Trending" updates itself.
+  const Music = (() => {
+    const $ = id => document.getElementById(id);
+    const API = "https://api.deezer.com";
+    let tab = "home", sub = null, built = false;
+    let queue = [], qi = -1, shuffle = false, repeat = false;
+    let homeCache = null, homeTime = 0;
+    const audio = () => $("muAudio");
+
+    // ---- data ----
+    function dz(path) {
+      return new Promise((resolve, reject) => {
+        const cb = "__dz" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const s = document.createElement("script");
+        const done = () => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
+        const t = setTimeout(() => { done(); reject(new Error("Took too long")); }, 12000);
+        window[cb] = data => { done(); if (data && data.error) reject(new Error(data.error.message || "Error")); else resolve(data); };
+        s.onerror = () => { done(); reject(new Error("Couldn't reach the music service")); };
+        s.src = API + path + (path.includes("?") ? "&" : "?") + "output=jsonp&callback=" + cb;
+        document.head.append(s);
+      });
+    }
+    const slim = t => ({
+      id: t.id, title: t.title_short || t.title, version: t.title_version || "", explicit: !!t.explicit_lyrics,
+      duration: t.duration || 0, preview: t.preview || "",
+      artist: t.artist ? { id: t.artist.id, name: t.artist.name } : { id: 0, name: "" },
+      album: t.album ? { id: t.album.id, title: t.album.title, cover: t.album.cover_medium || t.album.cover || "", big: t.album.cover_xl || t.album.cover_big || t.album.cover_medium || "" } : { id: 0, title: "", cover: "", big: "" }
+    });
+
+    // ---- saved stuff ----
+    const liked = () => store.get("g4m3_mu_liked", []);
+    const isLiked = id => liked().some(t => t.id === id);
+    function toggleLike(t) {
+      let l = liked();
+      if (l.some(x => x.id === t.id)) { l = l.filter(x => x.id !== t.id); toast("Removed from Liked songs"); }
+      else { l.unshift(t); toast("Added to Liked songs"); }
+      store.set("g4m3_mu_liked", l);
+      refreshHearts();
+    }
+    const playlists = () => store.get("g4m3_mu_pl", []);
+    const savePl = l => store.set("g4m3_mu_pl", l);
+    function addToPlaylist(pid, t) {
+      const l = playlists(), p = l.find(x => x.id === pid);
+      if (!p) return;
+      if (!p.tracks.some(x => x.id === t.id)) p.tracks.push(t);
+      savePl(l); toast("Added to " + p.name);
+    }
+    function newPlaylist(name, firstTrack) {
+      const l = playlists();
+      const p = { id: Date.now().toString(36), name: name || "My playlist #" + (l.length + 1), tracks: firstTrack ? [firstTrack] : [] };
+      l.unshift(p); savePl(l);
+      return p;
+    }
+
+    // ---- small pieces ----
+    const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    const svg = (paths, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); if (cls) s.setAttribute("class", cls); s.innerHTML = paths; return s; };
+    const ICON = {
+      play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/>',
+      pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/>',
+      heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.5 5c2 0 3.3 1.1 4 2.3h3C14.2 6.1 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      heartOn: '<path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.5 5c2 0 3.3 1.1 4 2.3h3C14.2 6.1 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z" fill="currentColor"/>',
+      plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+      search: '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+    };
+    function heartBtn(t) {
+      const on = isLiked(t.id);
+      const b = el("button", { type: "button", class: "ib heart" + (on ? " liked" : ""), "aria-label": on ? "Remove from Liked songs" : "Add to Liked songs", "data-id": String(t.id) }, svg(on ? ICON.heartOn : ICON.heart));
+      b.onclick = ev => { ev.stopPropagation(); toggleLike(t); };
+      return b;
+    }
+    function refreshHearts() {
+      document.querySelectorAll("#muPage .heart, #muBar .heart").forEach(b => {
+        const on = isLiked(+b.dataset.id);
+        b.classList.toggle("liked", on);
+        b.setAttribute("aria-label", on ? "Remove from Liked songs" : "Add to Liked songs");
+        b.replaceChildren(svg(on ? ICON.heartOn : ICON.heart));
+      });
+      if (tab === "liked" && !sub) render();
+    }
+    let toastT = null;
+    function toast(msg) {
+      document.querySelectorAll(".mu-toast").forEach(n => n.remove());
+      const n = el("div", { class: "mu-toast", role: "status", text: msg });
+      document.body.append(n);
+      clearTimeout(toastT); toastT = setTimeout(() => n.remove(), 1800);
+    }
+    function closeMenus() { document.querySelectorAll(".mu-menu").forEach(m => m.remove()); }
+    function playlistMenu(t, anchor) {
+      closeMenus();
+      const r = anchor.getBoundingClientRect();
+      const m = el("div", { class: "mu-menu", role: "menu" },
+        el("div", { class: "lbl", text: "Add to playlist" }),
+        el("button", { type: "button", role: "menuitem", text: "+ New playlist", onclick: () => { const p = newPlaylist("", t); closeMenus(); toast("Created " + p.name); } }),
+        ...playlists().map(p => el("button", { type: "button", role: "menuitem", text: p.name, onclick: () => { addToPlaylist(p.id, t); closeMenus(); } })));
+      document.body.append(m);
+      const w = m.offsetWidth, h = m.offsetHeight;
+      m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
+      m.style.top = (r.bottom + h + 8 > window.innerHeight ? r.top - h - 6 : r.bottom + 6) + "px";
+      setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { closeMenus(); document.removeEventListener("click", off); } }), 0);
+    }
+
+    function trackRow(t, i, list, opts = {}) {
+      const playing = queue[qi] && queue[qi].id === t.id;
+      const row = el("div", { class: "trk" + (playing ? " on" : ""), role: "button", tabindex: "0", "data-id": String(t.id), title: t.title + " - " + t.artist.name });
+      const cover = el("div", { class: "cv" }, t.album.cover ? el("img", { src: t.album.cover, alt: "", loading: "lazy" }) : null,
+        el("div", { class: "pp" }, svg(playing && !audio().paused ? ICON.pause : ICON.play)));
+      const artistBtn = el("button", { type: "button", text: t.artist.name, onclick: ev => { ev.stopPropagation(); open({ kind: "artist", id: t.artist.id, name: t.artist.name }); } });
+      const addBtn = el("button", { type: "button", class: "ib add", "aria-label": "Add to playlist", title: "Add to playlist" }, svg(ICON.plus));
+      addBtn.onclick = ev => { ev.stopPropagation(); playlistMenu(t, addBtn); };
+      const act = el("div", { class: "act" }, heartBtn(t), addBtn);
+      if (opts.remove) {
+        const rm = el("button", { type: "button", class: "ib", "aria-label": "Remove from this playlist", title: "Remove from this playlist" }, svg(ICON.x));
+        rm.onclick = ev => { ev.stopPropagation(); opts.remove(t); };
+        act.append(rm);
+      }
+      act.append(el("span", { class: "du", text: fmt(t.duration) }));
+      row.append(el("div", { class: "n", text: String(i + 1) }), cover,
+        el("div", { class: "tx" },
+          el("div", { class: "ti" }, el("span", { text: t.title + (t.version ? " " + t.version : ""), style: "overflow:hidden;text-overflow:ellipsis" }), t.explicit ? el("span", { class: "ex", text: "E", title: "Explicit" }) : null),
+          el("div", { class: "ar" }, artistBtn, t.album.title ? " · " + t.album.title : "")),
+        act);
+      const go = () => { if (playing) toggle(); else playList(list, i); };
+      row.onclick = go;
+      row.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
+      return row;
+    }
+    function trackList(list, opts) { return el("div", { class: "mu-list" }, list.map((t, i) => trackRow(t, i, list, opts))); }
+    function skeleton(n = 8) { return el("div", { class: "mu-list" }, Array.from({ length: n }, () => el("div", { class: "mu-skel" }))); }
+    function errorBox(msg, retry) {
+      return el("div", { class: "mu-empty" }, msg + " ", el("button", { type: "button", class: "btn ghost", text: "Try again", onclick: retry, style: "margin-left:8px" }));
+    }
+
+    // ---- playback ----
+    async function freshPreview(t) {
+      try { const d = await dz("/track/" + t.id); if (d && d.preview) { t.preview = d.preview; return true; } } catch (e) {}
+      return false;
+    }
+    function playList(list, i) { queue = list.slice(); qi = i; start(); }
+    async function start(retried) {
+      const t = queue[qi]; if (!t) return;
+      const a = audio();
+      if (!t.preview || retried) { if (!(await freshPreview(t))) { toast("No preview for this song. Use Full song."); updateBar(); return; } }
+      a.src = t.preview;
+      try { await a.play(); }
+      catch (e) { if (!retried && e.name !== "NotAllowedError" && e.name !== "AbortError") return start(true); }
+      updateBar(); markRows();
+      store.set("g4m3_mu_last", { queue: queue.slice(0, 100), qi });
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist.name, album: t.album.title, artwork: t.album.big ? [{ src: t.album.big, sizes: "1000x1000", type: "image/jpeg" }] : [] });
+          navigator.mediaSession.setActionHandler("nexttrack", next);
+          navigator.mediaSession.setActionHandler("previoustrack", prev);
+        } catch (e) {}
+      }
+    }
+    function toggle() { const a = audio(); if (!a.src) { if (queue.length) start(); return; } if (a.paused) a.play().catch(() => {}); else a.pause(); }
+    function next() {
+      if (!queue.length) return;
+      if (shuffle && queue.length > 1) { let n; do { n = Math.floor(Math.random() * queue.length); } while (n === qi); qi = n; }
+      else if (qi < queue.length - 1) qi++;
+      else if (repeat) qi = 0;
+      else { audio().pause(); audio().currentTime = 0; updateBar(); return; }
+      start();
+    }
+    function prev() {
+      const a = audio();
+      if (a.currentTime > 3 || qi <= 0) { a.currentTime = 0; return; }
+      qi--; start();
+    }
+    function markRows() {
+      const cur = queue[qi], playing = !audio().paused;
+      document.querySelectorAll("#muPage .trk").forEach(r => {
+        const on = cur && +r.dataset.id === cur.id;
+        r.classList.toggle("on", on);
+        const pp = r.querySelector(".pp"); if (pp) pp.replaceChildren(svg(on && playing ? ICON.pause : ICON.play));
+      });
+    }
+    function fullSongUrl(t, where) {
+      const q = encodeURIComponent(t.artist.name + " " + t.title);
+      return where === "yt" ? "https://music.youtube.com/search?q=" + q : where === "sp" ? "https://open.spotify.com/search/" + q : "https://www.deezer.com/track/" + t.id;
+    }
+    function updateBar() {
+      const t = queue[qi], bar = $("muBar"), a = audio();
+      bar.hidden = !t || view.page !== "music";
+      if (!t) return;
+      $("muNow").replaceChildren(
+        t.album.cover ? el("img", { src: t.album.cover, alt: "" }) : el("div", { style: "width:56px;height:56px" }),
+        el("div", { class: "tx" }, el("b", { text: t.title }), el("span", { text: t.artist.name })),
+        heartBtn(t));
+      $("muPlay").replaceChildren(svg(a.paused ? ICON.play : ICON.pause));
+      $("muPlay").setAttribute("aria-label", a.paused ? "Play" : "Pause");
+      $("muShuf").classList.toggle("on", shuffle);
+      $("muRep").classList.toggle("on", repeat);
+    }
+
+    // ---- pages ----
+    function open(s) { sub = s; render(); window.scrollTo(0, 0); }
+    function setTab(t) { tab = t; sub = null; render(); window.scrollTo(0, 0); }
+    function searchBox(value = "") {
+      const input = el("input", { type: "search", placeholder: "Search songs or artists", "aria-label": "Search songs or artists", value, autocomplete: "off" });
+      const form = el("form", { class: "mu-search" }, svg(ICON.search), input);
+      form.onsubmit = ev => { ev.preventDefault(); const v = input.value.trim(); if (v) open({ kind: "search", q: v }); };
+      let deb = null;
+      input.oninput = () => { clearTimeout(deb); const v = input.value.trim(); deb = setTimeout(() => { if (v.length >= 2) { open({ kind: "search", q: v, keepFocus: true }); } else if (!v && sub && sub.kind === "search") { sub = null; render(); } }, 450); };
+      return { form, input };
+    }
+    function render() {
+      document.querySelectorAll("#muPage .mu-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mu === tab && !(sub && sub.kind !== "search" && tab !== "home") )));
+      const v = $("muView");
+      closeMenus();
+      if (sub && sub.kind === "search") return renderSearch(v, sub);
+      if (sub && sub.kind === "artist") return renderArtist(v, sub);
+      if (sub && sub.kind === "album") return renderAlbum(v, sub);
+      if (sub && sub.kind === "playlist") return renderPlaylist(v, sub);
+      if (tab === "liked") return renderLiked(v);
+      if (tab === "playlists") return renderPlaylists(v);
+      return renderHome(v);
+    }
+    async function renderHome(v) {
+      const { form } = searchBox();
+      const trending = el("div", {}, skeleton(10));
+      const artists = el("div");
+      const albums = el("div");
+      v.replaceChildren(form,
+        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Trending worldwide" })), el("div", { class: "mu-sub", text: "The most played songs right now. Updates on its own as the charts change." }), trending),
+        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top artists" })), artists),
+        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top albums" })), albums));
+      try {
+        if (!homeCache || Date.now() - homeTime > 30 * 60 * 1000) { homeCache = await dz("/chart/0?limit=50"); homeTime = Date.now(); }
+        if (tab !== "home" || sub) return;
+        const tracks = ((homeCache.tracks && homeCache.tracks.data) || []).map(slim);
+        trending.replaceChildren(tracks.length ? trackList(tracks) : el("div", { class: "mu-empty", text: "No chart data right now." }));
+        const ar = (homeCache.artists && homeCache.artists.data) || [];
+        artists.replaceChildren(el("div", { class: "mu-artists" }, ar.map(a => el("button", { type: "button", class: "mu-artist", onclick: () => open({ kind: "artist", id: a.id, name: a.name }) },
+          el("img", { src: a.picture_medium || a.picture, alt: "", loading: "lazy" }), a.name))));
+        const al = (homeCache.albums && homeCache.albums.data) || [];
+        albums.replaceChildren(el("div", { class: "mu-albums" }, al.map(a => el("button", { type: "button", class: "mu-album", onclick: () => open({ kind: "album", id: a.id }) },
+          el("img", { src: a.cover_medium || a.cover, alt: "", loading: "lazy" }), el("b", { text: a.title }), el("span", { text: a.artist ? a.artist.name : "" })))));
+      } catch (e) {
+        trending.replaceChildren(errorBox("Couldn't load the charts. Check your internet connection.", () => render()));
+      }
+      markRows();
+    }
+    async function renderSearch(v, s) {
+      const { form, input } = searchBox(s.q);
+      const songs = el("div", {}, skeleton(8));
+      const artists = el("div");
+      v.replaceChildren(form,
+        el("section", { class: "mu-sec", style: "margin-top:24px" }, el("div", { class: "head" }, el("h2", { text: "Artists" })), artists),
+        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Songs" })), songs));
+      if (s.keepFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+      try {
+        const [tr, ar] = await Promise.all([dz("/search?q=" + encodeURIComponent(s.q) + "&limit=40"), dz("/search/artist?q=" + encodeURIComponent(s.q) + "&limit=10").catch(() => ({ data: [] }))]);
+        if (sub !== s) return;
+        const list = (tr.data || []).map(slim);
+        songs.replaceChildren(list.length ? trackList(list) : el("div", { class: "mu-empty", text: `No songs found for "${s.q}". Check the spelling or try the artist's name.` }));
+        const al = ar.data || [];
+        if (al.length) artists.replaceChildren(el("div", { class: "mu-artists" }, al.map(a => el("button", { type: "button", class: "mu-artist", onclick: () => open({ kind: "artist", id: a.id, name: a.name }) },
+          el("img", { src: a.picture_medium || a.picture, alt: "", loading: "lazy" }), a.name))));
+        else artists.closest("section").remove();
+      } catch (e) {
+        songs.replaceChildren(errorBox("Search didn't work. Check your internet connection.", () => render()));
+      }
+      markRows();
+    }
+    function hero(img, round, kind, title, info, actions) {
+      return [
+        el("button", { type: "button", class: "crumb", text: "Back", style: "margin-top:20px", onclick: () => { sub = null; render(); } }),
+        el("div", { class: "mu-hero" },
+          img ? el("img", { src: img, alt: "", class: round ? "round" : "sq" }) : el("div", { class: "ph " + (round ? "round" : "sq"), text: title[0] || "?" }),
+          el("div", {}, el("div", { class: "kind", text: kind }), el("h1", { text: title }), info ? el("div", { class: "info", text: info }) : null)),
+        el("div", { class: "mu-actions" }, actions)];
+    }
+    function playButtons(list) {
+      return [
+        el("button", { type: "button", class: "btn big", onclick: () => { if (list.length) { shuffle = false; playList(list, 0); } } }, svg(ICON.play), "Play"),
+        el("button", { type: "button", class: "btn ghost", text: "Shuffle", onclick: () => { if (list.length) { shuffle = true; playList(list, Math.floor(Math.random() * list.length)); } } })];
+    }
+    async function renderArtist(v, s) {
+      v.replaceChildren(...hero(null, true, "Artist", s.name || "Artist", "", []), skeleton(10));
+      try {
+        const [a, top, albums] = await Promise.all([dz("/artist/" + s.id), dz("/artist/" + s.id + "/top?limit=25"), dz("/artist/" + s.id + "/albums?limit=20").catch(() => ({ data: [] }))]);
+        if (sub !== s) return;
+        const list = (top.data || []).map(slim);
+        v.replaceChildren(...hero(a.picture_xl || a.picture_big, true, "Artist", a.name, (a.nb_fan ? a.nb_fan.toLocaleString() + " fans" : ""), playButtons(list)),
+          el("section", { class: "mu-sec", style: "margin-top:28px" }, el("div", { class: "head" }, el("h2", { text: "Popular" })), trackList(list)),
+          (albums.data || []).length ? el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Albums" })),
+            el("div", { class: "mu-albums" }, albums.data.map(al => el("button", { type: "button", class: "mu-album", onclick: () => open({ kind: "album", id: al.id }) },
+              el("img", { src: al.cover_medium || al.cover, alt: "", loading: "lazy" }), el("b", { text: al.title }), el("span", { text: (al.release_date || "").slice(0, 4) }))))) : el("span"));
+      } catch (e) { v.replaceChildren(...hero(null, true, "Artist", s.name || "Artist", "", []), errorBox("Couldn't load this artist.", () => render())); }
+      markRows();
+    }
+    async function renderAlbum(v, s) {
+      v.replaceChildren(skeleton(10));
+      try {
+        const a = await dz("/album/" + s.id);
+        if (sub !== s) return;
+        const cover = { id: a.id, title: a.title, cover: a.cover_medium, big: a.cover_xl || a.cover_big };
+        const list = ((a.tracks && a.tracks.data) || []).map(t => ({ ...slim(t), album: cover }));
+        v.replaceChildren(...hero(a.cover_xl || a.cover_big, false, "Album", a.title, [a.artist && a.artist.name, (a.release_date || "").slice(0, 4), list.length + " songs"].filter(Boolean).join(" · "), playButtons(list)),
+          el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(list)));
+      } catch (e) { v.replaceChildren(errorBox("Couldn't load this album.", () => render())); }
+      markRows();
+    }
+    function renderLiked(v) {
+      const list = liked();
+      v.replaceChildren(...hero(null, false, "Playlist", "Liked songs", list.length + (list.length === 1 ? " song" : " songs"), list.length ? playButtons(list) : []).slice(1),
+        list.length ? el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(list))
+          : el("div", { class: "mu-empty", text: "Songs you like show up here. Tap the heart on any song to save it." }));
+      v.querySelector(".mu-hero .ph").textContent = "♥";
+      markRows();
+    }
+    function renderPlaylists(v) {
+      const name = el("input", { type: "text", placeholder: "New playlist name", "aria-label": "New playlist name", maxlength: "60" });
+      const form = el("form", { class: "mu-new" }, name, el("button", { class: "btn", type: "submit", text: "Create playlist" }));
+      form.onsubmit = ev => { ev.preventDefault(); const p = newPlaylist(name.value.trim()); open({ kind: "playlist", id: p.id }); };
+      const l = playlists();
+      v.replaceChildren(el("section", { class: "mu-sec", style: "margin-top:24px" }, el("div", { class: "head" }, el("h2", { text: "Your playlists" })), form,
+        l.length ? el("div", { class: "mu-pls" }, l.map(p => {
+          const covers = [...new Set(p.tracks.map(t => t.album.cover).filter(Boolean))].slice(0, 4);
+          const mosaic = el("div", { class: "mosaic" + (covers.length < 4 ? " one" : "") },
+            covers.length >= 4 ? covers.map(c => el("img", { src: c, alt: "" })) : covers.length ? el("img", { src: covers[0], alt: "" }) : el("div", { class: "ph", text: "♪" }));
+          return el("button", { type: "button", class: "mu-pl", onclick: () => open({ kind: "playlist", id: p.id }) }, mosaic, el("b", { text: p.name }), el("span", { text: p.tracks.length + (p.tracks.length === 1 ? " song" : " songs") }));
+        })) : el("div", { class: "mu-empty", text: "No playlists yet. Name one above, then add songs with the + button on any song." })));
+    }
+    function renderPlaylist(v, s) {
+      const p = playlists().find(x => x.id === s.id);
+      if (!p) { sub = null; tab = "playlists"; return render(); }
+      const rename = el("button", { type: "button", class: "btn ghost", text: "Rename", onclick: () => {
+        const n = window.prompt("Playlist name", p.name); if (!n || !n.trim()) return;
+        const l = playlists(); const x = l.find(y => y.id === p.id); x.name = n.trim().slice(0, 60); savePl(l); render(); } });
+      const del = el("button", { type: "button", class: "btn ghost", text: "Delete", onclick: () => {
+        if (!window.confirm("Delete the playlist \"" + p.name + "\"?")) return;
+        savePl(playlists().filter(x => x.id !== p.id)); sub = null; tab = "playlists"; render(); toast("Playlist deleted"); } });
+      const cover = p.tracks.find(t => t.album.big) ? p.tracks.find(t => t.album.big).album.big : null;
+      const remove = t => { const l = playlists(); const x = l.find(y => y.id === p.id); x.tracks = x.tracks.filter(y => y.id !== t.id); savePl(l); render(); };
+      v.replaceChildren(...hero(cover, false, "Playlist", p.name, p.tracks.length + (p.tracks.length === 1 ? " song" : " songs"), [...(p.tracks.length ? playButtons(p.tracks) : []), rename, del]),
+        p.tracks.length ? el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(p.tracks, { remove }))
+          : el("div", { class: "mu-empty", text: "This playlist is empty. Find songs on Home and press + to add them here." }));
+      markRows();
+    }
+
+    function build() {
+      if (built) return; built = true;
+      const a = audio();
+      a.volume = store.get("g4m3_mu_vol", 0.8);
+      $("muVol").value = a.volume;
+      a.addEventListener("play", () => { updateBar(); markRows(); });
+      a.addEventListener("pause", () => { updateBar(); markRows(); });
+      a.addEventListener("ended", next);
+      a.addEventListener("error", () => { if (queue[qi] && a.src) start(true); });
+      a.addEventListener("timeupdate", () => {
+        const d = a.duration && isFinite(a.duration) ? a.duration : 30;
+        $("muSeek").max = d; if (!$("muSeek").matches(":active")) $("muSeek").value = a.currentTime;
+        $("muCur").textContent = fmt(a.currentTime); $("muDur").textContent = fmt(d);
+      });
+      $("muSeek").oninput = () => { a.currentTime = +$("muSeek").value; };
+      $("muVol").oninput = () => { a.volume = +$("muVol").value; store.set("g4m3_mu_vol", a.volume); };
+      $("muPlay").onclick = toggle;
+      $("muNext").onclick = next;
+      $("muPrev").onclick = prev;
+      $("muShuf").onclick = () => { shuffle = !shuffle; updateBar(); };
+      $("muRep").onclick = () => { repeat = !repeat; updateBar(); };
+      $("muFull").onclick = ev => {
+        const t = queue[qi]; if (!t) return;
+        closeMenus();
+        const r = ev.currentTarget.getBoundingClientRect();
+        const m = el("div", { class: "mu-menu", role: "menu" },
+          el("div", { class: "lbl", text: "Play the full song on" }),
+          ...[["Spotify", "sp"], ["YouTube Music", "yt"], ["Deezer", "dz"]].map(([n, k]) => el("button", { type: "button", role: "menuitem", text: n, onclick: () => { window.open(fullSongUrl(t, k), "_blank", "noopener"); closeMenus(); } })));
+        document.body.append(m);
+        m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px";
+        m.style.top = (r.top - m.offsetHeight - 8) + "px";
+        setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { closeMenus(); document.removeEventListener("click", off); } }), 0);
+      };
+      document.querySelectorAll("#muPage .mu-tabs button").forEach(b => b.onclick = () => setTab(b.dataset.mu));
+      document.addEventListener("keydown", e => {
+        if (view.page !== "music" || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+        if (e.key === " " && queue.length) { e.preventDefault(); toggle(); }
+      });
+      const last = store.get("g4m3_mu_last", null);
+      if (last && Array.isArray(last.queue) && last.queue.length) { queue = last.queue; qi = Math.min(last.qi || 0, queue.length - 1); }
+    }
+    return {
+      open() { build(); render(); updateBar(); },
+      leave() { $("muBar").hidden = true; closeMenus(); }
+    };
+  })();
+
   // ---------- browser ----------
   const Browser = (() => {
     // Sites that refuse to be shown inside another site. They get a page
@@ -2132,20 +2675,25 @@
     document.getElementById("gamePage").hidden = p !== "game";
     document.getElementById("aiPage").hidden = p !== "ai";
     document.getElementById("bxPage").hidden = p !== "browser";
+    document.getElementById("muPage").hidden = p !== "music";
+    document.body.classList.toggle("mu-mode", p === "music");
+    if (p !== "music") Music.leave();
     document.body.classList.toggle("ai-mode", p === "ai");
     document.body.classList.toggle("bx-mode", p === "browser");
-    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage" }[p] || "home");
+    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage", music: "muPage" }[p] || "home");
     shown.classList.remove("enter"); void shown.offsetWidth; shown.classList.add("enter");
     const setNav = (id, on) => on ? document.getElementById(id).setAttribute("aria-current", "page") : document.getElementById(id).removeAttribute("aria-current");
     setNav("navHome", p === "home");
     setNav("navGames", p === "games");
     setNav("navAi", p === "ai");
     setNav("navBx", p === "browser");
+    setNav("navMu", p === "music");
     document.title = "G4M3";
     if (p === "game") renderGame(view.file);
     else if (p === "games") renderGames();
     else if (p === "ai") AI.open();
     else if (p === "browser") Browser.open();
+    else if (p === "music") Music.open();
     else renderHome();
   }
   document.getElementById("logo").onclick = () => go({ page: "home" });
@@ -2153,6 +2701,7 @@
   document.getElementById("navGames").onclick = () => go({ page: "games" });
   document.getElementById("navAi").onclick = () => go({ page: "ai" });
   document.getElementById("navBx").onclick = () => go({ page: "browser" });
+  document.getElementById("navMu").onclick = () => go({ page: "music" });
   window.__g4m3go = v => { if (view.page !== v.page) go(v); };
   document.getElementById("seeAll").onclick = () => go({ page: "games" });
 
@@ -2162,7 +2711,7 @@
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
-    if (e.key === "/" && view.page !== "ai" && view.page !== "browser" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === "/" && !["ai", "browser", "music"].includes(view.page) && document.activeElement !== q) { e.preventDefault(); q.focus(); }
     if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (view.page === "games") renderGames(); }
   });
 
