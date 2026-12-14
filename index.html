@@ -1965,31 +1965,150 @@
     const audio = () => $("muAudio");
 
     // ---- data ----
-    function dz(path) {
+    // Main source: Deezer. Backups, used automatically if Deezer is blocked:
+    // Apple Music charts + iTunes search, then YouTube's music chart.
+    function jsonp(url, timeoutMs = 9000) {
       return new Promise((resolve, reject) => {
-        const cb = "__dz" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const cb = "__mu" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         const s = document.createElement("script");
         const done = () => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
-        const t = setTimeout(() => { done(); reject(new Error("Took too long")); }, 12000);
-        window[cb] = data => { done(); if (data && data.error) reject(new Error(data.error.message || "Error")); else resolve(data); };
-        s.onerror = () => { done(); reject(new Error("Couldn't reach the music service")); };
-        s.src = API + path + (path.includes("?") ? "&" : "?") + "output=jsonp&callback=" + cb;
+        const t = setTimeout(() => { done(); reject(new Error("timed out")); }, timeoutMs);
+        window[cb] = data => { done(); resolve(data); };
+        s.onerror = () => { done(); reject(new Error("blocked or offline")); };
+        s.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
         document.head.append(s);
       });
     }
+    let dzDown = false;
+    async function dz(path) {
+      if (dzDown) throw new Error("Deezer unavailable");
+      try {
+        const data = await jsonp(API + path + (path.includes("?") ? "&" : "?") + "output=jsonp");
+        if (data && data.error) throw Object.assign(new Error(data.error.message || "Deezer error"), { api: true });
+        return data;
+      } catch (e) { if (!e.api) dzDown = true; throw e; }
+    }
+    const itunes = path => jsonp("https://itunes.apple.com/" + path);
+    const art = (u, n) => u ? u.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)/, `/${n}x${n}bb.jpg`) : "";
     const slim = t => ({
-      id: t.id, title: t.title_short || t.title, version: t.title_version || "", explicit: !!t.explicit_lyrics,
+      id: String(t.id), title: t.title_short || t.title, version: t.title_version || "", explicit: !!t.explicit_lyrics,
       duration: t.duration || 0, preview: t.preview || "",
-      artist: t.artist ? { id: t.artist.id, name: t.artist.name } : { id: 0, name: "" },
-      album: t.album ? { id: t.album.id, title: t.album.title, cover: t.album.cover_medium || t.album.cover || "", big: t.album.cover_xl || t.album.cover_big || t.album.cover_medium || "" } : { id: 0, title: "", cover: "", big: "" }
+      artist: t.artist ? { id: String(t.artist.id), name: t.artist.name } : { id: "", name: "" },
+      album: t.album ? { id: String(t.album.id), title: t.album.title, cover: t.album.cover_medium || t.album.cover || "", big: t.album.cover_xl || t.album.cover_big || t.album.cover_medium || "" } : { id: "", title: "", cover: "", big: "" }
     });
+    const slimIt = r => ({
+      id: "it" + r.trackId, title: r.trackCensoredName && r.trackExplicitness === "explicit" ? r.trackName : (r.trackName || r.trackCensoredName), version: "",
+      explicit: r.trackExplicitness === "explicit", duration: Math.round((r.trackTimeMillis || 0) / 1000), preview: r.previewUrl || "",
+      artist: { id: "it" + r.artistId, name: r.artistName || "" },
+      album: { id: r.collectionId ? "it" + r.collectionId : "", title: r.collectionName || "", cover: art(r.artworkUrl100, 200), big: art(r.artworkUrl100, 1000) }
+    });
+    const cleanYt = x => String(x || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+    function artistsFrom(tracks, n = 12) {
+      const seen = new Map();
+      tracks.forEach(t => { const name = t.artist.name.split(/,| feat\.| ft\.| & /i)[0].trim(); if (name && !seen.has(name)) seen.set(name, { id: t.artist.id && t.artist.name === name ? t.artist.id : "", name, pic: t.album.big || t.album.cover }); });
+      return [...seen.values()].slice(0, n);
+    }
+    function albumsFrom(tracks, n = 12) {
+      const seen = new Map();
+      tracks.forEach(t => { if (t.album.id && !seen.has(t.album.id)) seen.set(t.album.id, { id: t.album.id, title: t.album.title, cover: t.album.big || t.album.cover, artist: t.artist.name }); });
+      return [...seen.values()].slice(0, n);
+    }
+
+    async function getChart() {
+      const errors = [];
+      try {
+        const d = await dz("/chart/0?limit=50");
+        const tracks = ((d.tracks && d.tracks.data) || []).map(slim);
+        if (tracks.length) return {
+          tracks,
+          artists: ((d.artists && d.artists.data) || []).map(a => ({ id: String(a.id), name: a.name, pic: a.picture_medium || a.picture })),
+          albums: ((d.albums && d.albums.data) || []).map(a => ({ id: String(a.id), title: a.title, cover: a.cover_medium || a.cover, artist: a.artist ? a.artist.name : "" }))
+        };
+      } catch (e) { errors.push("Deezer: " + e.message); }
+      try {
+        const res = await fetch("https://rss.applemarketingtools.com/api/v2/us/music/most-played/50/songs.json");
+        const feed = (await res.json()).feed;
+        const ids = (feed.results || []).map(r => r.id);
+        if (ids.length) {
+          const look = await itunes("lookup?entity=song&id=" + ids.join(","));
+          const byId = new Map((look.results || []).filter(r => r.wrapperType === "track").map(r => [String(r.trackId), slimIt(r)]));
+          const tracks = ids.map(id => byId.get(String(id))).filter(Boolean);
+          if (tracks.length) return { tracks, artists: artistsFrom(tracks), albums: albumsFrom(tracks) };
+        }
+      } catch (e) { errors.push("Apple Music: " + e.message); }
+      try {
+        if (YOUTUBE_KEY) {
+          const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&chart=mostPopular&videoCategoryId=10&regionCode=US&maxResults=50&key=" + encodeURIComponent(YOUTUBE_KEY));
+          const d = await res.json();
+          if (d.error) throw new Error(d.error.message || "error");
+          const c = store.get("g4m3_yt_ids", {});
+          const tracks = (d.items || []).map(it => {
+            const raw = cleanYt(it.snippet.title);
+            const ch = cleanYt(it.snippet.channelTitle).replace(/VEVO$/i, "").replace(/ - Topic$/i, "").trim();
+            const parts = raw.split(/\s[-–]\s/);
+            const artist = parts.length > 1 ? parts[0].trim() : ch;
+            const title = (parts.length > 1 ? parts.slice(1).join(" - ") : raw).replace(/\s*[\(\[][^\)\]]*(official|video|audio|lyric|visualizer|mv)[^\)\]]*[\)\]]/gi, "").trim();
+            const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(it.contentDetails && it.contentDetails.duration || "") || [];
+            const th = it.snippet.thumbnails || {};
+            const id = "yt" + it.id;
+            c[id] = [it.id];
+            return { id, title, version: "", explicit: false, duration: (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0), preview: "",
+              artist: { id: "", name: artist }, album: { id: "", title: "", cover: (th.medium || th.default || {}).url || "", big: (th.high || th.medium || {}).url || "" } };
+          });
+          store.set("g4m3_yt_ids", c);
+          if (tracks.length) return { tracks, artists: artistsFrom(tracks), albums: [] };
+        }
+      } catch (e) { errors.push("YouTube: " + e.message); }
+      throw new Error(errors.join("; ") || "No music source answered");
+    }
+    async function searchMusic(q) {
+      try {
+        const [tr, ar] = await Promise.all([dz("/search?q=" + encodeURIComponent(q) + "&limit=40"), dz("/search/artist?q=" + encodeURIComponent(q) + "&limit=10").catch(() => ({ data: [] }))]);
+        return { tracks: (tr.data || []).map(slim), artists: (ar.data || []).map(a => ({ id: String(a.id), name: a.name, pic: a.picture_medium || a.picture })) };
+      } catch (e) {}
+      const d = await itunes("search?media=music&entity=song&limit=40&term=" + encodeURIComponent(q));
+      const tracks = (d.results || []).filter(r => r.wrapperType === "track").map(slimIt);
+      return { tracks, artists: artistsFrom(tracks, 8).filter(a => a.name.toLowerCase().includes(q.toLowerCase().split(" ")[0])) };
+    }
+    async function getArtist(id, name) {
+      if (/^\d+$/.test(id)) {
+        try {
+          const [a, top, albums] = await Promise.all([dz("/artist/" + id), dz("/artist/" + id + "/top?limit=25"), dz("/artist/" + id + "/albums?limit=20").catch(() => ({ data: [] }))]);
+          return { name: a.name, pic: a.picture_xl || a.picture_big, fans: a.nb_fan, tracks: (top.data || []).map(slim),
+            albums: (albums.data || []).map(al => ({ id: String(al.id), title: al.title, cover: al.cover_medium || al.cover, year: (al.release_date || "").slice(0, 4) })) };
+        } catch (e) {}
+      }
+      if (/^it\d+$/.test(id)) {
+        const [songs, albums] = await Promise.all([itunes("lookup?entity=song&limit=26&id=" + id.slice(2)), itunes("lookup?entity=album&limit=20&id=" + id.slice(2)).catch(() => ({ results: [] }))]);
+        const tracks = (songs.results || []).filter(r => r.wrapperType === "track").map(slimIt);
+        const artistName = (songs.results || [])[0] ? songs.results[0].artistName : name;
+        return { name: artistName, pic: tracks[0] ? tracks[0].album.big : "", fans: 0, tracks,
+          albums: (albums.results || []).filter(r => r.wrapperType === "collection").map(r => ({ id: "it" + r.collectionId, title: r.collectionName, cover: art(r.artworkUrl100, 300), year: (r.releaseDate || "").slice(0, 4) })) };
+      }
+      // no id (or Deezer is down): find the artist by name
+      const d = await itunes("search?media=music&entity=song&limit=25&term=" + encodeURIComponent(name));
+      const tracks = (d.results || []).filter(r => r.wrapperType === "track" && r.artistName.toLowerCase().includes(name.toLowerCase().split(/,| & /)[0].trim())).map(slimIt);
+      return { name, pic: tracks[0] ? tracks[0].album.big : "", fans: 0, tracks, albums: albumsFrom(tracks).map(a => ({ ...a, year: "" })) };
+    }
+    async function getAlbum(id) {
+      if (/^\d+$/.test(id)) {
+        const a = await dz("/album/" + id);
+        const cover = { id: String(a.id), title: a.title, cover: a.cover_medium, big: a.cover_xl || a.cover_big };
+        return { title: a.title, artist: a.artist ? a.artist.name : "", year: (a.release_date || "").slice(0, 4), big: a.cover_xl || a.cover_big,
+          tracks: ((a.tracks && a.tracks.data) || []).map(t => ({ ...slim(t), album: cover })) };
+      }
+      const d = await itunes("lookup?entity=song&id=" + id.replace(/^it/, ""));
+      const col = (d.results || []).find(r => r.wrapperType === "collection") || {};
+      const tracks = (d.results || []).filter(r => r.wrapperType === "track").map(slimIt);
+      return { title: col.collectionName || "", artist: col.artistName || "", year: (col.releaseDate || "").slice(0, 4), big: art(col.artworkUrl100, 1000), tracks };
+    }
 
     // ---- saved stuff ----
-    const liked = () => store.get("g4m3_mu_liked", []);
-    const isLiked = id => liked().some(t => t.id === id);
+    const liked = () => store.get("g4m3_mu_liked", []).map(t => ({ ...t, id: String(t.id) }));
+    const isLiked = id => liked().some(t => t.id === String(id));
     function toggleLike(t) {
       let l = liked();
-      if (l.some(x => x.id === t.id)) { l = l.filter(x => x.id !== t.id); toast("Removed from Liked songs"); }
+      if (l.some(x => x.id === String(t.id))) { l = l.filter(x => x.id !== String(t.id)); toast("Removed from Liked songs"); }
       else { l.unshift(t); toast("Added to Liked songs"); }
       store.set("g4m3_mu_liked", l);
       refreshHearts();
@@ -1999,7 +2118,7 @@
     function addToPlaylist(pid, t) {
       const l = playlists(), p = l.find(x => x.id === pid);
       if (!p) return;
-      if (!p.tracks.some(x => x.id === t.id)) p.tracks.push(t);
+      if (!p.tracks.some(x => String(x.id) === String(t.id))) p.tracks.push(t);
       savePl(l); toast("Added to " + p.name);
     }
     function newPlaylist(name, firstTrack) {
@@ -2029,7 +2148,7 @@
     }
     function refreshHearts() {
       document.querySelectorAll("#muPage .heart, #muBar .heart").forEach(b => {
-        const on = isLiked(+b.dataset.id);
+        const on = isLiked(b.dataset.id);
         b.classList.toggle("liked", on);
         b.setAttribute("aria-label", on ? "Remove from Liked songs" : "Add to Liked songs");
         b.replaceChildren(svg(on ? ICON.heartOn : ICON.heart));
@@ -2063,7 +2182,7 @@
       const row = el("div", { class: "trk" + (playing ? " on" : ""), role: "button", tabindex: "0", "data-id": String(t.id), title: t.title + " - " + t.artist.name });
       const cover = el("div", { class: "cv" }, t.album.cover ? el("img", { src: t.album.cover, alt: "", loading: "lazy" }) : null,
         el("div", { class: "pp" }, svg(playing && !audio().paused ? ICON.pause : ICON.play)));
-      const artistBtn = el("button", { type: "button", text: t.artist.name, onclick: ev => { ev.stopPropagation(); open({ kind: "artist", id: t.artist.id, name: t.artist.name }); } });
+      const artistBtn = el("button", { type: "button", text: t.artist.name, onclick: ev => { ev.stopPropagation(); open({ kind: "artist", id: String(t.artist.id || ""), name: t.artist.name }); } });
       const addBtn = el("button", { type: "button", class: "ib add", "aria-label": "Add to playlist", title: "Add to playlist" }, svg(ICON.plus));
       addBtn.onclick = ev => { ev.stopPropagation(); playlistMenu(t, addBtn); };
       const act = el("div", { class: "act" }, heartBtn(t), addBtn);
@@ -2175,7 +2294,16 @@
       return ids;
     }
     async function freshPreview(t) {
-      try { const d = await dz("/track/" + t.id); if (d && d.preview) { t.preview = d.preview; return true; } } catch (e) {}
+      const id = String(t.id);
+      try {
+        if (/^\d+$/.test(id)) { const d = await dz("/track/" + id); if (d && d.preview) { t.preview = d.preview; return true; } }
+        if (/^it\d+$/.test(id)) { const d = await itunes("lookup?id=" + id.slice(2)); const r = (d.results || [])[0]; if (r && r.previewUrl) { t.preview = r.previewUrl; return true; } }
+      } catch (e) {}
+      // last try: find the song on iTunes by name
+      try {
+        const d = await itunes("search?media=music&entity=song&limit=1&term=" + encodeURIComponent(t.artist.name + " " + t.title));
+        const r = (d.results || [])[0]; if (r && r.previewUrl) { t.preview = r.previewUrl; return true; }
+      } catch (e) {}
       return false;
     }
     function playList(list, i) { queue = list.slice(); qi = i; start(); }
@@ -2260,7 +2388,7 @@
     function markRows() {
       const cur = queue[qi], playing = isPlaying();
       document.querySelectorAll("#muPage .trk").forEach(r => {
-        const on = cur && +r.dataset.id === cur.id;
+        const on = cur && r.dataset.id === String(cur.id);
         r.classList.toggle("on", on);
         const pp = r.querySelector(".pp"); if (pp) pp.replaceChildren(svg(on && playing ? ICON.pause : ICON.play));
       });
@@ -2306,50 +2434,50 @@
       if (tab === "playlists") return renderPlaylists(v);
       return renderHome(v);
     }
+    function artistCards(list) {
+      return el("div", { class: "mu-artists" }, list.map(a => el("button", { type: "button", class: "mu-artist", onclick: () => open({ kind: "artist", id: a.id || "", name: a.name }) },
+        a.pic ? el("img", { src: a.pic, alt: "", loading: "lazy" }) : el("div", { style: "width:132px;height:132px;border-radius:50%;background:var(--g2);margin-bottom:10px;display:grid;place-items:center;font:900 40px var(--font)", text: a.name[0] || "?" }),
+        a.name)));
+    }
+    function albumCards(list) {
+      return el("div", { class: "mu-albums" }, list.map(a => el("button", { type: "button", class: "mu-album", onclick: () => open({ kind: "album", id: a.id }) },
+        el("img", { src: a.cover, alt: "", loading: "lazy" }), el("b", { text: a.title }), el("span", { text: a.artist || a.year || "" }))));
+    }
     async function renderHome(v) {
       const { form } = searchBox();
       const trending = el("div", {}, skeleton(10));
-      const artists = el("div");
-      const albums = el("div");
+      const artists = el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top artists" })));
+      const albums = el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top albums" })));
+      artists.hidden = albums.hidden = true;
       v.replaceChildren(form,
         el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Trending worldwide" })), el("div", { class: "mu-sub", text: "The most played songs right now. Updates on its own as the charts change." }), trending),
-        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top artists" })), artists),
-        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Top albums" })), albums));
+        artists, albums);
       try {
-        if (!homeCache || Date.now() - homeTime > 30 * 60 * 1000) { homeCache = await dz("/chart/0?limit=50"); homeTime = Date.now(); }
+        if (!homeCache || Date.now() - homeTime > 30 * 60 * 1000) { homeCache = await getChart(); homeTime = Date.now(); }
         if (tab !== "home" || sub) return;
-        const tracks = ((homeCache.tracks && homeCache.tracks.data) || []).map(slim);
-        trending.replaceChildren(tracks.length ? trackList(tracks) : el("div", { class: "mu-empty", text: "No chart data right now." }));
-        const ar = (homeCache.artists && homeCache.artists.data) || [];
-        artists.replaceChildren(el("div", { class: "mu-artists" }, ar.map(a => el("button", { type: "button", class: "mu-artist", onclick: () => open({ kind: "artist", id: a.id, name: a.name }) },
-          el("img", { src: a.picture_medium || a.picture, alt: "", loading: "lazy" }), a.name))));
-        const al = (homeCache.albums && homeCache.albums.data) || [];
-        albums.replaceChildren(el("div", { class: "mu-albums" }, al.map(a => el("button", { type: "button", class: "mu-album", onclick: () => open({ kind: "album", id: a.id }) },
-          el("img", { src: a.cover_medium || a.cover, alt: "", loading: "lazy" }), el("b", { text: a.title }), el("span", { text: a.artist ? a.artist.name : "" })))));
+        trending.replaceChildren(trackList(homeCache.tracks));
+        if (homeCache.artists.length) { artists.append(artistCards(homeCache.artists)); artists.hidden = false; }
+        if (homeCache.albums.length) { albums.append(albumCards(homeCache.albums)); albums.hidden = false; }
       } catch (e) {
-        trending.replaceChildren(errorBox("Couldn't load the charts. Check your internet connection.", () => render()));
+        trending.replaceChildren(errorBox("Couldn't load the charts (" + e.message + ").", () => { homeCache = null; dzDown = false; render(); }));
       }
       markRows();
     }
     async function renderSearch(v, s) {
       const { form, input } = searchBox(s.q);
       const songs = el("div", {}, skeleton(8));
-      const artists = el("div");
-      v.replaceChildren(form,
-        el("section", { class: "mu-sec", style: "margin-top:24px" }, el("div", { class: "head" }, el("h2", { text: "Artists" })), artists),
+      const artists = el("section", { class: "mu-sec", style: "margin-top:24px" }, el("div", { class: "head" }, el("h2", { text: "Artists" })));
+      artists.hidden = true;
+      v.replaceChildren(form, artists,
         el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Songs" })), songs));
       if (s.keepFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
       try {
-        const [tr, ar] = await Promise.all([dz("/search?q=" + encodeURIComponent(s.q) + "&limit=40"), dz("/search/artist?q=" + encodeURIComponent(s.q) + "&limit=10").catch(() => ({ data: [] }))]);
+        const r = await searchMusic(s.q);
         if (sub !== s) return;
-        const list = (tr.data || []).map(slim);
-        songs.replaceChildren(list.length ? trackList(list) : el("div", { class: "mu-empty", text: `No songs found for "${s.q}". Check the spelling or try the artist's name.` }));
-        const al = ar.data || [];
-        if (al.length) artists.replaceChildren(el("div", { class: "mu-artists" }, al.map(a => el("button", { type: "button", class: "mu-artist", onclick: () => open({ kind: "artist", id: a.id, name: a.name }) },
-          el("img", { src: a.picture_medium || a.picture, alt: "", loading: "lazy" }), a.name))));
-        else artists.closest("section").remove();
+        songs.replaceChildren(r.tracks.length ? trackList(r.tracks) : el("div", { class: "mu-empty", text: `No songs found for "${s.q}". Check the spelling or try the artist's name.` }));
+        if (r.artists.length) { artists.append(artistCards(r.artists)); artists.hidden = false; }
       } catch (e) {
-        songs.replaceChildren(errorBox("Search didn't work. Check your internet connection.", () => render()));
+        songs.replaceChildren(errorBox("Search didn't work (" + e.message + ").", () => { dzDown = false; render(); }));
       }
       markRows();
     }
@@ -2369,27 +2497,23 @@
     async function renderArtist(v, s) {
       v.replaceChildren(...hero(null, true, "Artist", s.name || "Artist", "", []), skeleton(10));
       try {
-        const [a, top, albums] = await Promise.all([dz("/artist/" + s.id), dz("/artist/" + s.id + "/top?limit=25"), dz("/artist/" + s.id + "/albums?limit=20").catch(() => ({ data: [] }))]);
+        const a = await getArtist(String(s.id || ""), s.name || "");
         if (sub !== s) return;
-        const list = (top.data || []).map(slim);
-        v.replaceChildren(...hero(a.picture_xl || a.picture_big, true, "Artist", a.name, (a.nb_fan ? a.nb_fan.toLocaleString() + " fans" : ""), playButtons(list)),
-          el("section", { class: "mu-sec", style: "margin-top:28px" }, el("div", { class: "head" }, el("h2", { text: "Popular" })), trackList(list)),
-          (albums.data || []).length ? el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Albums" })),
-            el("div", { class: "mu-albums" }, albums.data.map(al => el("button", { type: "button", class: "mu-album", onclick: () => open({ kind: "album", id: al.id }) },
-              el("img", { src: al.cover_medium || al.cover, alt: "", loading: "lazy" }), el("b", { text: al.title }), el("span", { text: (al.release_date || "").slice(0, 4) }))))) : el("span"));
-      } catch (e) { v.replaceChildren(...hero(null, true, "Artist", s.name || "Artist", "", []), errorBox("Couldn't load this artist.", () => render())); }
+        v.replaceChildren(...hero(a.pic, true, "Artist", a.name, a.fans ? a.fans.toLocaleString() + " fans" : "", playButtons(a.tracks)),
+          el("section", { class: "mu-sec", style: "margin-top:28px" }, el("div", { class: "head" }, el("h2", { text: "Popular" })),
+            a.tracks.length ? trackList(a.tracks) : el("div", { class: "mu-empty", text: "No songs found for this artist." })),
+          a.albums.length ? el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Albums" })), albumCards(a.albums)) : el("span"));
+      } catch (e) { v.replaceChildren(...hero(null, true, "Artist", s.name || "Artist", "", []), errorBox("Couldn't load this artist (" + e.message + ").", () => render())); }
       markRows();
     }
     async function renderAlbum(v, s) {
       v.replaceChildren(skeleton(10));
       try {
-        const a = await dz("/album/" + s.id);
+        const a = await getAlbum(String(s.id));
         if (sub !== s) return;
-        const cover = { id: a.id, title: a.title, cover: a.cover_medium, big: a.cover_xl || a.cover_big };
-        const list = ((a.tracks && a.tracks.data) || []).map(t => ({ ...slim(t), album: cover }));
-        v.replaceChildren(...hero(a.cover_xl || a.cover_big, false, "Album", a.title, [a.artist && a.artist.name, (a.release_date || "").slice(0, 4), list.length + " songs"].filter(Boolean).join(" · "), playButtons(list)),
-          el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(list)));
-      } catch (e) { v.replaceChildren(errorBox("Couldn't load this album.", () => render())); }
+        v.replaceChildren(...hero(a.big, false, "Album", a.title, [a.artist, a.year, a.tracks.length + " songs"].filter(Boolean).join(" · "), playButtons(a.tracks)),
+          el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(a.tracks)));
+      } catch (e) { v.replaceChildren(errorBox("Couldn't load this album (" + e.message + ").", () => render())); }
       markRows();
     }
     function renderLiked(v) {
@@ -2423,7 +2547,7 @@
         if (!window.confirm("Delete the playlist \"" + p.name + "\"?")) return;
         savePl(playlists().filter(x => x.id !== p.id)); sub = null; tab = "playlists"; render(); toast("Playlist deleted"); } });
       const cover = p.tracks.find(t => t.album.big) ? p.tracks.find(t => t.album.big).album.big : null;
-      const remove = t => { const l = playlists(); const x = l.find(y => y.id === p.id); x.tracks = x.tracks.filter(y => y.id !== t.id); savePl(l); render(); };
+      const remove = t => { const l = playlists(); const x = l.find(y => y.id === p.id); x.tracks = x.tracks.filter(y => String(y.id) !== String(t.id)); savePl(l); render(); };
       v.replaceChildren(...hero(cover, false, "Playlist", p.name, p.tracks.length + (p.tracks.length === 1 ? " song" : " songs"), [...(p.tracks.length ? playButtons(p.tracks) : []), rename, del]),
         p.tracks.length ? el("section", { class: "mu-sec", style: "margin-top:28px" }, trackList(p.tracks, { remove }))
           : el("div", { class: "mu-empty", text: "This playlist is empty. Find songs on Home and press + to add them here." }));
