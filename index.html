@@ -228,6 +228,62 @@
     "ultrakill": "ULTRAKILL",
   };
 
+  // Files in games/ (exact file names). Anything else in the folder is
+  // also picked up automatically when the repo is public.
+  const FILES = [
+    "1v1lol.html",
+    "Bank Robbery.html",
+    "Bouncemasters.html",
+    "Cookie Clicker.html",
+    "Crossy Road.html",
+    "Cuphead.html",
+    "DOOM.html",
+    "Doodle Jump.html",
+    "Doom 2.html",
+    "Drift Hunters.html",
+    "amongus.html",
+    "bankrobbery2.html",
+    "baseballbros.html",
+    "bindingofisaac.html",
+    "bitLife.html",
+    "bitplanes.html",
+    "clFNAF.html",
+    "clFNAF2.html",
+    "clFNAF3.html",
+    "clFNAF4.html",
+    "clbackrooms.html",
+    "clbadparenting.html",
+    "clbaldisbasicsremaster.html",
+    "clbasketballstars.html",
+    "clbasketbros.html",
+    "clbasketrandom.html",
+    "clblockblast.html",
+    "clboxingrandom.html",
+    "clbuildnowgg.html",
+    "clcoreball.html",
+    "clcuttherope.html",
+    "cldriftboss.html",
+    "clescaperoad-2.html",
+    "clescaperoad3.html",
+    "clfearstofathomhomealone.html",
+    "clfnaf4halloween.html",
+    "clfnafps.html",
+    "clfnafsl.html",
+    "clfnafucn.html",
+    "clgooglebaseball.html",
+    "clgranny3.html",
+    "clgrowagarden.html",
+    "cljellydrift.html",
+    "clmelonplayground.html",
+    "clretrobowl.html",
+    "clschoolboyrunaway.html",
+    "clslenderman.html",
+    "clstickmanhook.html",
+    "clsubwaysurferssanfrancisco (1).html",
+    "clsurvivalracev2.html",
+    "clultrakill.html",
+  ];
+
   const REPO = "Unblookk/G4m3";
   const DIR = "games";
 
@@ -259,20 +315,27 @@
   const thumb = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/thumb.png` : `${DIR}/thumbs/${encodeURIComponent(g.id.replace(/\.html?$/i, ""))}.png`;
 
   async function load() {
-    let items = null;
-    try { items = JSON.parse(sessionStorage.getItem("g4m3_items")); } catch (e) {}
-    if (!items) {
-      try {
+    const items = FILES.map(f => ({ id: f, dir: false }));
+    try {
+      let extra = null;
+      try { extra = JSON.parse(sessionStorage.getItem("g4m3_list_v3")); } catch (e) {}
+      if (!Array.isArray(extra)) {
         const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
         if (res.ok) {
-          items = (await res.json())
-            .filter(f => (f.type === "dir" && f.name !== "thumbs") || (f.type === "file" && /\.html?$/i.test(f.name)))
-            .map(f => ({ id: f.name, dir: f.type === "dir" }));
-          try { sessionStorage.setItem("g4m3_items", JSON.stringify(items)); } catch (e) {}
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            extra = data
+              .filter(f => (f.type === "dir" && f.name !== "thumbs") || (f.type === "file" && /\.html?$/i.test(f.name)))
+              .map(f => ({ id: f.name, dir: f.type === "dir" }));
+            try { sessionStorage.setItem("g4m3_list_v3", JSON.stringify(extra)); } catch (e) {}
+          }
         }
-      } catch (e) {}
-    }
-    games = (items || []).map(it => ({ ...it, name: niceName(it.id) }))
+      }
+      (extra || []).forEach(it => {
+        if (it && typeof it.id === "string" && !items.some(x => x.id === it.id)) items.push(it);
+      });
+    } catch (e) {}
+    games = items.map(it => ({ ...it, name: niceName(it.id) }))
       .sort((a, b) => a.name.replace(/^the /i, "").localeCompare(b.name.replace(/^the /i, ""), undefined, { numeric: true }));
     render();
   }
