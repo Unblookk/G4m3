@@ -843,13 +843,15 @@
   // Runs on Puter.js (free, no API key). Each visitor signs in to Puter
   // once, and Puter covers the AI usage for them.
   const AI = (() => {
-    // Free public AI from Pollinations (no account, no key). Anonymous use
-    // allows about one message every 15 seconds.
+    // Free public AI from Pollinations (no account, no key). If it says it's
+    // busy, the page waits a moment and tries again on its own.
     const API = "https://text.pollinations.ai/openai";
     const MODEL = "openai";
     // Models tried, in order, when a message has pictures.
     const VISION_MODELS = ["openai", "openai-large", "gemini"];
-    const GAP_MS = 15500;
+    const GAP_MS = 1000;            // shortest time between messages
+    const FIRST_WORD_MS = 35000;    // give up on a try if nothing arrives by then
+    const TOTAL_MS = 150000;        // and stop any answer that runs longer than this
     const SYSTEM = [
       "You are G4M3 AI, a brilliant, patient tutor and assistant built into the G4M3 website.",
       "You can answer questions on any subject: math, physics, chemistry, biology, history, English, languages, coding, and everyday questions.",
@@ -1159,51 +1161,98 @@
         if (old) old.replaceWith(n); else botNode.append(n);
       };
 
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const wait = lastCall + GAP_MS - Date.now();
-        if (wait > 0) {
-          const until = Date.now() + wait;
-          const tick = setInterval(() => setStatus(`Starting in ${Math.max(1, Math.ceil((until - Date.now()) / 1000))} s (the free AI allows one message every 15 seconds)`), 250);
-          try { await sleep(wait, controller.signal); } finally { clearInterval(tick); }
-          setStatus("");
-        }
-        lastCall = Date.now();
-        const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal });
-        if (res.status === 429 || res.status === 503) { lastCall = Date.now(); continue; }
-        if (!res.ok) {
-          let detail = ""; try { detail = (await res.text()).slice(0, 200); } catch (e) {}
-          const err = new Error(`The AI service answered with error ${res.status}${detail ? ": " + detail : ""}`);
-          err.status = res.status;
-          throw err;
-        }
-        const type = res.headers.get("content-type") || "";
-        if (!type.includes("event-stream") || !res.body) {
-          const raw = await res.text();
-          try { const j = JSON.parse(raw); text = j.choices?.[0]?.message?.content ?? raw; } catch (e) { text = raw; }
-          return cleanAds(text);
-        }
-        const reader = res.body.getReader(), dec = new TextDecoder();
-        let buf = "";
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let idx;
-          while ((idx = buf.indexOf("\n")) >= 0) {
-            const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
-            if (!line.startsWith("data:")) continue;
-            const data = line.slice(5).trim();
-            if (data === "[DONE]") { buf = ""; break; }
-            try {
-              const j = JSON.parse(data);
-              const piece = j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content ?? "";
-              if (piece) { text += piece; paint(); }
-            } catch (e) {}
+      const started = Date.now();
+      const tick = setInterval(() => {
+        if (text) return;
+        const secs = Math.round((Date.now() - started) / 1000);
+        if (secs >= 4) setStatus((withImages ? "Looking at your picture" : "Thinking") + `... ${secs} s`);
+      }, 500);
+      const pieceOf = j => {
+        if (!j || typeof j !== "object") return "";
+        if (j.error) { const er = new Error(typeof j.error === "string" ? j.error : (j.error.message || "The AI returned an error")); er.status = 400; throw er; }
+        const ch = j.choices && j.choices[0];
+        let p = ch ? (ch.delta && ch.delta.content) ?? (ch.message && ch.message.content) ?? ch.text ?? "" : (j.content ?? j.text ?? j.response ?? "");
+        if (Array.isArray(p)) p = p.map(x => typeof x === "string" ? x : (x && x.text) || "").join("");
+        return typeof p === "string" ? p : "";
+      };
+      try {
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const wait = lastCall + GAP_MS - Date.now();
+          if (wait > 0) await sleep(wait, controller.signal);
+          lastCall = Date.now();
+
+          // one try: stops early if the AI goes quiet
+          const tryCtl = new AbortController();
+          const stopTry = () => tryCtl.abort();
+          controller.signal.addEventListener("abort", stopTry, { once: true });
+          let timedOut = false;
+          let quiet = setTimeout(() => { timedOut = true; tryCtl.abort(); }, FIRST_WORD_MS);
+          const hard = setTimeout(() => { timedOut = true; tryCtl.abort(); }, TOTAL_MS);
+          const done = () => { clearTimeout(quiet); clearTimeout(hard); controller.signal.removeEventListener("abort", stopTry); };
+          try {
+            const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: tryCtl.signal });
+            if (res.status === 429 || res.status === 503 || res.status === 502) {
+              done();
+              const back = Math.min(8000, 1500 * Math.pow(2, attempt));
+              const until = Date.now() + back;
+              const t2 = setInterval(() => setStatus(`The free AI is busy, trying again in ${Math.max(1, Math.ceil((until - Date.now()) / 1000))} s`), 250);
+              try { await sleep(back, controller.signal); } finally { clearInterval(t2); }
+              setStatus("");
+              continue;
+            }
+            if (!res.ok) {
+              let detail = ""; try { detail = (await res.text()).slice(0, 200); } catch (e) {}
+              const err = new Error(`The AI service answered with error ${res.status}${detail ? ": " + detail : ""}`);
+              err.status = res.status;
+              throw err;
+            }
+            const type = res.headers.get("content-type") || "";
+            if (!res.body || !/event-stream|ndjson|text\/plain/.test(type)) {
+              const raw = await res.text();
+              try { text = pieceOf(JSON.parse(raw)) || ""; } catch (e) { text = raw; }
+              done();
+              return cleanAds(text);
+            }
+            const reader = res.body.getReader(), dec = new TextDecoder();
+            let buf = "", rawAll = "", finished = false;
+            while (!finished) {
+              const { value, done: end } = await reader.read();
+              if (end) break;
+              const chunk = dec.decode(value, { stream: true });
+              rawAll += chunk; buf += chunk;
+              let idx;
+              while ((idx = buf.indexOf("\n")) >= 0) {
+                let line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
+                if (!line) continue;
+                if (line.startsWith("data:")) line = line.slice(5).trim();
+                else if (!line.startsWith("{")) continue;
+                if (line === "[DONE]") { finished = true; break; }
+                let j; try { j = JSON.parse(line); } catch (e) { continue; }
+                const piece = pieceOf(j);
+                if (piece) {
+                  if (!text) { clearTimeout(quiet); quiet = null; }
+                  text += piece; paint();
+                }
+              }
+            }
+            done();
+            if (!text && rawAll && !/^\s*(data:|\{)/.test(rawAll)) text = rawAll;   // plain-text answer
+            if (!text) { const er = new Error("The AI sent back an empty answer"); er.status = 422; throw er; }
+            return cleanAds(text);
+          } catch (e) {
+            done();
+            if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+            if (timedOut) {
+              if (text) return cleanAds(text);      // keep what arrived before it went quiet
+              const er = new Error("The AI took too long to answer"); er.status = 408; throw er;
+            }
+            throw e;
           }
         }
-        return cleanAds(text);
+        throw new Error("The free AI is busy right now.");
+      } finally {
+        clearInterval(tick);
       }
-      throw new Error("The free AI is busy right now.");
     }
 
     async function run() {
@@ -1236,12 +1285,12 @@
             catch (e) {
               if (e && e.name === "AbortError") throw e;
               visionErr = e;
-              if (!(e.status >= 400 && e.status < 500)) break;   // only try another model when this one refused
+              if (!(e.status >= 400 && e.status < 500)) break;   // only try another model when this one refused or went quiet
             }
           }
           if (text === null) {
             const ocr = await ocrJob;
-            const why = visionErr ? (visionErr.status ? "error " + visionErr.status : "no connection") : "unknown reason";
+            const why = visionErr ? (visionErr.status === 408 ? "it took too long" : visionErr.status === 422 ? "it sent back nothing" : visionErr.status ? "error " + visionErr.status : "no connection") : "unknown reason";
             if (ocr.text && ocr.conf >= 55) {
               if (!mathResult) {
                 for (const line of ocr.lines) {
