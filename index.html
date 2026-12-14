@@ -175,6 +175,105 @@
 
   footer { padding: 40px var(--pad); color: var(--g4); font-size: 13px; border-top: 1px solid var(--g2); }
 
+  /* ---------- page change ---------- */
+  .enter { animation: enter .28s ease both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- AI ---------- */
+  body.ai-mode footer { display: none; }
+  body.ai-mode main { padding-bottom: 0; }
+  .ai { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0; height: calc(100vh - 69px); height: calc(100dvh - 69px); margin: 0 calc(-1 * var(--pad)); }
+  .ai-side { border-right: 1px solid var(--g2); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .ai-side .btn { width: 100%; }
+  .ai-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; padding: 0 6px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .ai-list .lbl { color: var(--g4); font-size: 12px; font-weight: 600; padding: 12px 10px 6px; }
+  .chat-item { display: flex; align-items: center; gap: 4px; border-radius: 8px; }
+  .chat-item:hover, .chat-item[aria-current="true"] { background: var(--g1); }
+  .chat-item[aria-current="true"] { background: var(--g2); }
+  .chat-item .open { flex: 1; min-width: 0; background: none; border: 0; color: var(--g5); text-align: left; padding: 9px 10px; cursor: pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-item[aria-current="true"] .open { color: var(--white); }
+  .chat-item .del { opacity: 0; background: none; border: 0; color: var(--g4); cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+  .chat-item:hover .del, .chat-item .del:focus-visible { opacity: 1; }
+  .chat-item .del:hover { color: var(--white); background: var(--g3); }
+
+  .ai-main { display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .ai-scroll { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .ai-thread { max-width: 780px; margin: 0 auto; padding: 32px 24px 24px; }
+  .ai-empty { max-width: 780px; margin: 0 auto; padding: clamp(48px, 12vh, 140px) 24px 24px; }
+  .ai-empty h1 { font-weight: 900; font-stretch: 110%; font-size: clamp(32px, 4.4vw, 52px); line-height: 1; letter-spacing: -0.02em; }
+  .ai-empty p { color: var(--g4); margin-top: 12px; font-size: 17px; }
+  .starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
+  .starters button { text-align: left; background: var(--g1); border: 1px solid var(--g2); border-radius: 12px; padding: 14px 16px; cursor: pointer; color: var(--g5); font-size: 14px; line-height: 1.4; }
+  .starters button b { display: block; color: var(--white); font-size: 15px; margin-bottom: 3px; }
+  .starters button:hover { border-color: var(--g3); background: #171717; }
+
+  .msg { margin-bottom: 28px; }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user .bubble { background: var(--g2); border-radius: 18px 18px 4px 18px; padding: 11px 16px; max-width: 80%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; }
+  .msg.bot .who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--g5); margin-bottom: 8px; }
+  .msg.bot .who i { width: 22px; height: 22px; border-radius: 6px; background: var(--white); color: var(--black); display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 11px; font-stretch: 125%; }
+  .msg.bot .tools { display: flex; gap: 4px; margin-top: 10px; }
+  .msg.bot .tools button { background: none; border: 0; color: var(--g4); font-size: 13px; font-weight: 600; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+  .msg.bot .tools button:hover { background: var(--g1); color: var(--white); }
+  .msg.err .md { color: #ff8a8a; }
+
+  .md { font-size: 16px; line-height: 1.7; color: #ececec; overflow-wrap: break-word; }
+  .md > *:first-child { margin-top: 0; }
+  .md p, .md ul, .md ol, .md pre, .md blockquote, .md table, .md .katex-display { margin: 0 0 14px; }
+  .md h1, .md h2, .md h3, .md h4 { font-weight: 800; line-height: 1.25; margin: 22px 0 10px; color: var(--white); }
+  .md h1 { font-size: 22px; } .md h2 { font-size: 19px; } .md h3, .md h4 { font-size: 17px; }
+  .md ul, .md ol { padding-left: 22px; }
+  .md li { margin: 4px 0; }
+  .md strong { color: var(--white); }
+  .md a { color: var(--white); }
+  .md blockquote { border-left: 3px solid var(--g3); padding-left: 14px; color: var(--g5); }
+  .md code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--g2); padding: 2px 6px; border-radius: 5px; }
+  .md pre { background: #0d0d0d; border: 1px solid var(--g2); border-radius: 10px; overflow: hidden; }
+  .md pre .bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; background: var(--g1); border-bottom: 1px solid var(--g2); font: 600 12px var(--font); color: var(--g4); }
+  .md pre .bar button { background: none; border: 0; color: var(--g4); cursor: pointer; font: 600 12px var(--font); }
+  .md pre .bar button:hover { color: var(--white); }
+  .md pre code { display: block; background: none; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+  .md table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 15px; }
+  .md th, .md td { border: 1px solid var(--g2); padding: 8px 12px; text-align: left; }
+  .md th { background: var(--g1); }
+  .md hr { border: 0; border-top: 1px solid var(--g2); margin: 20px 0; }
+  .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+  .cursor::after { content: ""; display: inline-block; width: 8px; height: 1.05em; background: var(--white); margin-left: 3px; vertical-align: -2px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .thinking { display: inline-flex; gap: 5px; padding: 8px 0; }
+  .thinking span { width: 7px; height: 7px; border-radius: 50%; background: var(--g4); animation: dot 1.2s infinite ease-in-out; }
+  .thinking span:nth-child(2) { animation-delay: .15s; } .thinking span:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 0%, 80%, 100% { opacity: .25; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
+
+  .composer { padding: 10px 24px 18px; background: linear-gradient(to bottom, transparent, var(--black) 30%); }
+  .composer .box { max-width: 780px; margin: 0 auto; background: var(--g1); border: 1px solid var(--g2); border-radius: 22px; padding: 10px 10px 10px 18px; display: flex; align-items: flex-end; gap: 10px; }
+  .composer .box:focus-within { border-color: var(--g3); }
+  .composer textarea { flex: 1; resize: none; background: none; border: 0; color: var(--white); font: 16px/1.5 var(--font); padding: 7px 0; max-height: 220px; outline: none; }
+  .composer textarea::placeholder { color: var(--g4); }
+  .composer select { background: var(--g2); color: var(--g5); border: 0; border-radius: 999px; padding: 8px 12px; font: 600 13px var(--font); cursor: pointer; }
+  .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--white); color: var(--black); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .send:disabled { background: var(--g3); color: var(--g4); cursor: default; }
+  .send svg { width: 18px; height: 18px; }
+  .composer .note { max-width: 780px; margin: 8px auto 0; text-align: center; color: var(--g4); font-size: 12px; }
+  .ai-mtop { display: none; }
+  .ai-toggle { padding: 7px 16px; font-size: 14px; }
+
+  @media (max-width: 900px) {
+    .ai { grid-template-columns: 1fr; }
+    .ai-side { display: none; position: absolute; z-index: 5; inset: 0 auto 0 0; width: 280px; background: var(--black); }
+    .ai.side-open .ai-side { display: flex; }
+    .ai-mtop { display: flex; padding: 10px 16px; border-bottom: 1px solid var(--g2); }
+    .ai { margin: 0; }
+    .ai-thread, .ai-empty { padding-left: 4px; padding-right: 4px; }
+    .composer { padding-left: 0 !important; padding-right: 0 !important; }
+    .ai-empty { padding-top: 40px; }
+    .starters { grid-template-columns: 1fr; }
+    .composer { padding: 8px 12px 12px; }
+  }
+  @media (max-width: 720px) {
+    .ai { height: calc(100vh - 121px); height: calc(100dvh - 121px); }
+  }
+
   @media (max-width: 900px) {
     .feature { grid-template-columns: 1fr; }
     .feature .shot { aspect-ratio: 16 / 9; margin-bottom: 0; }
@@ -205,6 +304,7 @@
   <nav class="nav">
     <button type="button" id="navHome">Home</button>
     <button type="button" id="navGames">Games</button>
+    <button type="button" id="navAi">AI</button>
   </nav>
 </header>
 
@@ -242,6 +342,31 @@
 
   <!-- GAME PAGE -->
   <div id="gamePage" hidden></div>
+
+  <!-- AI -->
+  <div id="aiPage" hidden>
+    <div class="ai" id="ai">
+      <aside class="ai-side">
+        <button class="btn" id="newChat" type="button">New chat</button>
+        <div class="ai-list" id="chatList"></div>
+      </aside>
+      <div class="ai-main">
+        <div class="ai-mtop"><button class="btn ghost ai-toggle" id="aiToggle" type="button">Chats</button></div>
+        <div class="ai-scroll" id="aiScroll"></div>
+        <form class="composer" id="composer">
+          <div class="box">
+            <textarea id="aiInput" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
+            <select id="aiModel" aria-label="Mode">
+              <option value="smart">Smartest</option>
+              <option value="fast">Fast</option>
+            </select>
+            <button class="send" id="aiSend" type="submit" aria-label="Send" disabled></button>
+          </div>
+          <div class="note">The AI can make mistakes. Check important answers. The first message asks you to sign in to Puter, which runs the AI for free.</div>
+        </form>
+      </div>
+    </div>
+  </div>
 </main>
 
 <footer>Press <b>/</b> to search. In a game, press <b>Esc</b> once to leave full screen and again to go back.</footer>
@@ -400,21 +525,6 @@
   const byFile = Object.fromEntries(games.map(g => [g.file, g]));
   const gameUrl = g => `${DIR}/${encodeURIComponent(g.file)}`;
   const imgUrl = g => g.img ? `${THUMBS}/${encodeURIComponent(g.img)}.png` : "";
-  let sizes = {};
-
-  // file sizes, when GitHub answers (optional)
-  (async () => {
-    try {
-      const cached = JSON.parse(sessionStorage.getItem("g4m3_sizes") || "null");
-      if (cached) { sizes = cached; return; }
-      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data)) data.forEach(f => { sizes[f.name] = f.size; });
-      sessionStorage.setItem("g4m3_sizes", JSON.stringify(sizes));
-      if (view.page === "game") route();
-    } catch (e) {}
-  })();
 
   // ---------- helpers ----------
   const el = (tag, attrs = {}, ...kids) => {
@@ -461,11 +571,6 @@
     if (d === 1) return "Yesterday";
     if (d < 30) return d + " days ago";
     return new Date(ts).toLocaleDateString();
-  }
-  function fmtSize(b) {
-    if (b == null) return null;
-    if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + " KB";
-    return (b / 1024 / 1024).toFixed(1) + " MB";
   }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -592,7 +697,6 @@
       ["Last played", fmtAgo(s.last)],
       ["Time played", fmtTime(s.secs)],
       ["Times played", String(s.plays || 0)],
-      ["Size", fmtSize(sizes[g.file])],
       ["Plays in", "Your browser"],
     ].filter(f => f[1]);
 
@@ -687,6 +791,277 @@
   window.addEventListener("pagehide", logTime);
   document.addEventListener("visibilitychange", () => { if (document.hidden) logTime(); else if (current) startedAt = Date.now(); });
 
+  // ---------- AI ----------
+  // Runs on Puter.js (free, no API key). Each visitor signs in to Puter
+  // once, and Puter covers the AI usage for them.
+  const AI = (() => {
+    const MODES = {
+      // Tried in order. If one isn't available, the next one is used.
+      smart: [
+        { model: "gpt-6.2-astra", reasoning_effort: "medium" },
+        { model: "gpt-6-astra", reasoning_effort: "medium" },
+        { model: "gpt-5.5" },
+        {}
+      ],
+      fast: [
+        { model: "gpt-6-luna" },
+        {}
+      ]
+    };
+    const SYSTEM = [
+      "You are G4M3 AI, a brilliant, patient tutor and assistant built into the G4M3 website.",
+      "You can answer questions on any subject: math, physics, chemistry, biology, history, English, languages, coding, and everyday questions.",
+      "For homework and problems: work through the solution step by step, show the reasoning behind each step, and clearly state the final answer at the end in bold.",
+      "Double-check all arithmetic and algebra before giving the final answer. If a question is ambiguous, say which reading you chose.",
+      "Write math with LaTeX: $...$ for inline and $$...$$ for display equations.",
+      "Use Markdown: short paragraphs, lists and tables where they help, and fenced code blocks with a language for code.",
+      "Match the length of your answer to the question: short questions get short answers.",
+      "If you are not sure about a fact, say so instead of guessing."
+    ].join(" ");
+    const LIBS = [
+      ["css", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"],
+      ["css", "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css"],
+      ["js", "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"],
+      ["js", "https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"],
+      ["js", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"],
+      ["js", "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"],
+      ["js", "https://js.puter.com/v2/"]
+    ];
+    const STARTERS = [
+      ["Solve step by step", "Solve for x: 3x^2 - 12x + 9 = 0"],
+      ["Explain a concept", "Explain photosynthesis like I'm studying for a test tomorrow"],
+      ["Check my writing", "Help me write a strong thesis statement about the causes of World War I"],
+      ["Help with code", "Write a Python function that checks if a word is a palindrome and explain it"]
+    ];
+
+    let libsReady = null, chats = [], currentId = null, busy = false, controller = null, built = false;
+    const $ = id => document.getElementById(id);
+
+    function loadLibs() {
+      if (libsReady) return libsReady;
+      libsReady = Promise.all(LIBS.map(([type, url]) => new Promise(res => {
+        const n = type === "css" ? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url })
+                                 : Object.assign(document.createElement("script"), { src: url, async: true });
+        n.onload = res; n.onerror = res;
+        document.head.append(n);
+      })));
+      return libsReady;
+    }
+
+    // ---- storage ----
+    function load() { chats = store.get("g4m3_chats", []); }
+    function save() { store.set("g4m3_chats", chats.slice(0, 60)); }
+    const cur = () => chats.find(c => c.id === currentId);
+
+    // ---- markdown + math ----
+    function render(text) {
+      if (!window.marked) return el("div", { class: "md", text });
+      const math = [];
+      const keep = (tex, display) => { math.push({ tex, display }); return "\u0000M" + (math.length - 1) + "\u0000"; };
+      let src = text
+        .replace(/```[\s\S]*?(```|$)/g, m => m.replace(/\$/g, "\u0001"))
+        .replace(/`[^`\n]*`/g, m => m.replace(/\$/g, "\u0001"))
+        .replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => keep(t, true))
+        .replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => keep(t, true))
+        .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => keep(t, false))
+        .replace(/(^|[^\\$])\$(?!\s)([^\n$]+?)(?<!\s)\$(?!\d)/g, (_, pre, t) => pre + keep(t, false));
+      let html = marked.parse(src.replace(/\u0001/g, "$"), { gfm: true, breaks: false });
+      html = html.replace(/\u0000M(\d+)\u0000/g, (_, i) => {
+        const m = math[+i];
+        try { return window.katex ? katex.renderToString(m.tex, { displayMode: m.display, throwOnError: false }) : m.tex; }
+        catch (e) { return m.tex; }
+      });
+      if (window.DOMPurify) html = DOMPurify.sanitize(html, { ADD_TAGS: ["semantics", "annotation"], ADD_ATTR: ["encoding"] });
+      const box = el("div", { class: "md" });
+      box.innerHTML = html;
+      box.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+      box.querySelectorAll("pre > code").forEach(code => {
+        const lang = (code.className.match(/language-([\w+-]+)/) || [])[1] || "code";
+        if (window.hljs) { try { hljs.highlightElement(code); } catch (e) {} }
+        const copy = el("button", { type: "button", text: "Copy" });
+        copy.onclick = () => { navigator.clipboard.writeText(code.innerText).then(() => { copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1500); }); };
+        code.parentNode.prepend(el("div", { class: "bar" }, el("span", { text: lang }), copy));
+      });
+      return box;
+    }
+
+    // ---- UI ----
+    function sendIcon(stop) {
+      return stop ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
+                  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    function updateSend() {
+      const b = $("aiSend");
+      b.innerHTML = sendIcon(busy);
+      b.setAttribute("aria-label", busy ? "Stop" : "Send");
+      b.disabled = !busy && !$("aiInput").value.trim();
+    }
+    function renderList() {
+      const list = $("chatList");
+      const items = chats.map(c => {
+        const row = el("div", { class: "chat-item", "aria-current": String(c.id === currentId) },
+          el("button", { type: "button", class: "open", text: c.title || "New chat", onclick: () => { if (busy) return; currentId = c.id; renderAll(); $("ai").classList.remove("side-open"); } }),
+          el("button", { type: "button", class: "del", "aria-label": "Delete chat", text: "Delete", onclick: () => {
+            if (busy && c.id === currentId) return;
+            chats = chats.filter(x => x.id !== c.id); save();
+            if (currentId === c.id) currentId = null;
+            renderAll();
+          } }));
+        return row;
+      });
+      list.replaceChildren(...(items.length ? [el("div", { class: "lbl", text: "Your chats" }), ...items] : []));
+    }
+    function msgNode(m, i, c) {
+      if (m.role === "user") return el("div", { class: "msg user" }, el("div", { class: "bubble", text: m.content }));
+      const node = el("div", { class: "msg bot" + (m.error ? " err" : "") },
+        el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"),
+        render(m.content));
+      const isLast = i === c.messages.length - 1;
+      const tools = el("div", { class: "tools" });
+      const copy = el("button", { type: "button", text: "Copy" });
+      copy.onclick = () => navigator.clipboard.writeText(m.content).then(() => { copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1500); });
+      if (!m.error) tools.append(copy);
+      if (isLast) tools.append(el("button", { type: "button", text: m.error ? "Try again" : "Regenerate", onclick: regenerate }));
+      node.append(tools);
+      return node;
+    }
+    function renderThread() {
+      const scroll = $("aiScroll");
+      const c = cur();
+      if (!c || !c.messages.length) {
+        scroll.replaceChildren(el("div", { class: "ai-empty" },
+          el("h1", { text: "What do you need help with?" }),
+          el("p", { text: "Homework, essays, code, or anything else. Ask in your own words." }),
+          el("div", { class: "starters" }, STARTERS.map(([t, p]) =>
+            el("button", { type: "button", onclick: () => { $("aiInput").value = p; send(); } }, el("b", { text: t }), p)))));
+        return;
+      }
+      const thread = el("div", { class: "ai-thread" }, c.messages.map((m, i) => msgNode(m, i, c)));
+      scroll.replaceChildren(thread);
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+    function renderAll() { renderList(); renderThread(); updateSend(); }
+
+    function autosize() { const t = $("aiInput"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 220) + "px"; }
+
+    // ---- talking to the model ----
+    async function ask(c, botNode) {
+      const history = [{ role: "system", content: SYSTEM }, ...c.messages.filter(m => !m.error && m.content).map(m => ({ role: m.role, content: m.content }))];
+      const md = botNode.querySelector(".md");
+      const attempts = MODES[$("aiModel").value] || MODES.smart;
+      let text = "", lastErr = null;
+      const scroll = $("aiScroll");
+      let pending = false;
+      const paint = () => {
+        if (pending) return; pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          const nearBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
+          const fresh = render(text); fresh.classList.add("cursor");
+          botNode.querySelector(".md").replaceWith(fresh);
+          if (nearBottom) scroll.scrollTop = scroll.scrollHeight;
+        });
+      };
+      for (const opt of attempts) {
+        if (controller.signal.aborted) break;
+        try {
+          const resp = await puter.ai.chat(history, false, { ...opt, stream: true, signal: controller.signal });
+          for await (const part of resp) {
+            if (controller.signal.aborted) break;
+            if (part && part.type === "error") throw new Error(part.message || "The AI returned an error.");
+            if (part && typeof part.text === "string" && part.type !== "reasoning") { text += part.text; paint(); }
+          }
+          if (text || controller.signal.aborted) return text;
+        } catch (e) {
+          lastErr = e;
+          if (controller.signal.aborted || text) return text;
+        }
+      }
+      if (!text && lastErr) throw lastErr;
+      return text;
+    }
+
+    async function run() {
+      const c = cur();
+      busy = true; controller = new AbortController(); updateSend();
+      c.messages.push({ role: "assistant", content: "" });
+      save();
+      const thread = $("aiScroll").querySelector(".ai-thread") || (renderThread(), $("aiScroll").querySelector(".ai-thread"));
+      const botNode = el("div", { class: "msg bot" },
+        el("div", { class: "who" }, el("i", { text: "G" }), "G4M3 AI"),
+        el("div", { class: "md" }, el("span", { class: "thinking" }, el("span"), el("span"), el("span"))));
+      thread.append(botNode);
+      $("aiScroll").scrollTop = $("aiScroll").scrollHeight;
+      const last = c.messages[c.messages.length - 1];
+      try {
+        await loadLibs();
+        if (!window.puter) throw new Error("Couldn't load the AI. Check your internet connection and try again.");
+        const text = await ask(c, botNode);
+        last.content = text || (controller.signal.aborted ? "_Stopped._" : "No answer came back. Try again.");
+        if (!text && !controller.signal.aborted) last.error = true;
+      } catch (e) {
+        const msg = String((e && (e.message || e.error?.message)) || e || "");
+        last.error = true;
+        last.content = /sign|auth|401|403|login/i.test(msg)
+          ? "You need to sign in to Puter to use the AI. Press **Try again** and finish the sign-in window that opens. If nothing opens, allow pop-ups for this site."
+          : "Something went wrong: " + (msg || "unknown error") + ". Press **Try again**.";
+      }
+      busy = false; controller = null;
+      save(); renderAll();
+    }
+
+    function send() {
+      if (busy) return;
+      const input = $("aiInput");
+      const text = input.value.trim();
+      if (!text) return;
+      let c = cur();
+      if (!c) {
+        c = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: "", messages: [] };
+        chats.unshift(c); currentId = c.id;
+      } else {
+        chats = [c, ...chats.filter(x => x !== c)];
+      }
+      if (!c.title) c.title = text.length > 48 ? text.slice(0, 46).trim() + "..." : text;
+      c.messages.push({ role: "user", content: text });
+      input.value = ""; autosize();
+      save(); renderList(); renderThread();
+      run();
+    }
+    function regenerate() {
+      const c = cur();
+      if (busy || !c) return;
+      while (c.messages.length && c.messages[c.messages.length - 1].role === "assistant") c.messages.pop();
+      if (!c.messages.length) return;
+      save(); renderThread(); run();
+    }
+
+    function build() {
+      if (built) return; built = true;
+      load();
+      const input = $("aiInput");
+      input.addEventListener("input", () => { autosize(); updateSend(); });
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+      });
+      $("composer").addEventListener("submit", e => { e.preventDefault(); if (busy) controller && controller.abort(); else send(); });
+      $("newChat").onclick = () => { if (busy) return; currentId = null; renderAll(); $("ai").classList.remove("side-open"); input.focus(); };
+      $("aiToggle").onclick = () => $("ai").classList.toggle("side-open");
+      const savedMode = store.get("g4m3_ai_mode", "smart");
+      $("aiModel").value = MODES[savedMode] ? savedMode : "smart";
+      $("aiModel").onchange = () => store.set("g4m3_ai_mode", $("aiModel").value);
+    }
+
+    return {
+      open() {
+        build();
+        loadLibs().then(() => { if (!busy) renderThread(); });
+        renderAll();
+        setTimeout(() => $("aiInput").focus(), 50);
+      }
+    };
+  })();
+
   // ---------- routing (the address bar never changes) ----------
   let view = { page: "home" };
   function go(v) {
@@ -705,17 +1080,24 @@
     document.getElementById("home").hidden = p !== "home";
     document.getElementById("gamesPage").hidden = p !== "games";
     document.getElementById("gamePage").hidden = p !== "game";
+    document.getElementById("aiPage").hidden = p !== "ai";
+    document.body.classList.toggle("ai-mode", p === "ai");
+    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage" }[p] || "home");
+    shown.classList.remove("enter"); void shown.offsetWidth; shown.classList.add("enter");
     const setNav = (id, on) => on ? document.getElementById(id).setAttribute("aria-current", "page") : document.getElementById(id).removeAttribute("aria-current");
     setNav("navHome", p === "home");
     setNav("navGames", p === "games");
+    setNav("navAi", p === "ai");
     document.title = "G4M3";
     if (p === "game") renderGame(view.file);
     else if (p === "games") renderGames();
+    else if (p === "ai") AI.open();
     else renderHome();
   }
   document.getElementById("logo").onclick = () => go({ page: "home" });
   document.getElementById("navHome").onclick = () => go({ page: "home" });
   document.getElementById("navGames").onclick = () => go({ page: "games" });
+  document.getElementById("navAi").onclick = () => go({ page: "ai" });
   document.getElementById("seeAll").onclick = () => go({ page: "games" });
 
   q.addEventListener("input", () => { if (view.page !== "games") go({ page: "games" }); else renderGames(); });
@@ -724,7 +1106,7 @@
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
-    if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === "/" && view.page !== "ai" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
     if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (view.page === "games") renderGames(); }
   });
 
