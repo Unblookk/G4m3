@@ -11,137 +11,180 @@
   :root {
     --black: #000;
     --white: #fff;
-    --g1: #141414;
-    --g2: #1f1f1f;
-    --g3: #3a3a3a;
-    --g4: #8c8c8c;
+    --g1: #121212;
+    --g2: #1e1e1e;
+    --g3: #383838;
+    --g4: #8f8f8f;
+    --g5: #c4c4c4;
     --font: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --pad: clamp(16px, 4vw, 56px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--black); }
+  html { background: var(--black); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
   body {
     background: var(--black); color: var(--white);
     font-family: var(--font); font-size: 16px; line-height: 1.45;
     -webkit-font-smoothing: antialiased; min-height: 100vh;
   }
   button, input { font: inherit; color: inherit; }
+  img { display: block; }
   :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+  [hidden] { display: none !important; }
 
   /* ---------- top bar ---------- */
   .top {
-    position: sticky; top: 0; z-index: 5;
-    background: var(--black);
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(0,0,0,.78);
+    -webkit-backdrop-filter: saturate(140%) blur(18px); backdrop-filter: saturate(140%) blur(18px);
     display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
-    padding: 18px clamp(16px, 4vw, 48px);
-    border-bottom: 1px solid var(--g2);
+    padding: 14px var(--pad);
+    border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .logo {
-    font-weight: 900; font-stretch: 125%; font-size: 30px; letter-spacing: -0.5px; line-height: 1;
-    user-select: none;
-  }
-  .search { position: relative; max-width: 460px; width: 100%; justify-self: center; }
+  .logo { font-weight: 900; font-stretch: 125%; font-size: 26px; letter-spacing: -0.5px; line-height: 1; color: var(--white); text-decoration: none; }
+  .search { position: relative; max-width: 440px; width: 100%; justify-self: center; }
   .search input {
-    width: 100%; background: var(--g1); border: 1px solid var(--g2); border-radius: 999px;
-    padding: 11px 44px 11px 18px; font-size: 15px;
+    width: 100%; background: rgba(255,255,255,.07); border: 1px solid transparent; border-radius: 999px;
+    padding: 10px 44px 10px 18px; font-size: 15px;
   }
   .search input::placeholder { color: var(--g4); }
-  .search input:focus { outline: none; border-color: var(--white); }
+  .search input:focus { outline: none; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.1); }
+  .search input::-webkit-search-cancel-button { display: none; }
   .search kbd {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font: 600 12px var(--font); color: var(--g4);
     border: 1px solid var(--g3); border-radius: 5px; padding: 1px 7px;
   }
-  .btn {
-    background: var(--white); color: var(--black); border: 0; border-radius: 999px;
-    padding: 10px 20px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
-    display: inline-block; text-decoration: none; line-height: 1.2;
-  }
-  .btn:hover { background: #d9d9d9; }
-  .btn.ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px var(--g3); }
-  .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--white); background: transparent; }
-
-  .nav { display: flex; gap: 6px; }
-  .nav a {
-    color: var(--g4); text-decoration: none; font-weight: 700; font-size: 15px;
-    padding: 9px 16px; border-radius: 999px;
-  }
+  .nav { display: flex; gap: 4px; }
+  .nav a { color: var(--g4); text-decoration: none; font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; }
   .nav a:hover { color: var(--white); }
   .nav a[aria-current="page"] { background: var(--white); color: var(--black); }
 
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--white); color: var(--black); border: 0; border-radius: 999px;
+    padding: 11px 22px; font-weight: 700; font-size: 15px; line-height: 1.2;
+    cursor: pointer; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { background: #dcdcdc; }
+  .btn.big { padding: 16px 40px; font-size: 18px; font-weight: 800; }
+  .btn.ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .btn.ghost:hover { box-shadow: inset 0 0 0 1.5px var(--white); }
+  .btn.ghost[aria-pressed="true"] { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px var(--white); }
+  .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* ---------- layout ---------- */
+  main { padding: 0 var(--pad) 96px; }
+  section { margin-top: 56px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+  .head h2 { font-size: 24px; font-weight: 800; font-stretch: 110%; letter-spacing: -0.3px; }
+  .head .meta { color: var(--g4); font-size: 14px; }
+  .head a { color: var(--g4); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .head a:hover { color: var(--white); }
+
   /* ---------- home ---------- */
-  .hero { padding: clamp(40px, 9vw, 120px) 0 clamp(36px, 6vw, 72px); }
-  .hero h1 {
-    font-weight: 900; font-stretch: 125%; line-height: .82; letter-spacing: -0.04em;
-    font-size: clamp(88px, 21vw, 300px);
-  }
-  .hero p { margin-top: 22px; max-width: 34ch; color: var(--g4); font-size: clamp(17px, 1.6vw, 20px); }
+  .hero { padding: clamp(40px, 8vw, 104px) 0 0; }
+  .hero h1 { font-weight: 900; font-stretch: 125%; line-height: .8; letter-spacing: -0.045em; font-size: clamp(84px, 20vw, 290px); }
+  .hero p { margin-top: 22px; max-width: 36ch; color: var(--g4); font-size: clamp(17px, 1.6vw, 20px); }
   .hero p b { color: var(--white); font-weight: 700; }
-  .hero .btn { margin-top: 28px; padding: 14px 28px; font-size: 16px; }
-  .page[hidden] { display: none; }
 
-  /* ---------- sections ---------- */
-  main { padding: 36px clamp(16px, 4vw, 48px) 80px; }
-  section + section { margin-top: 48px; }
-  .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
-  .head h2 { font-size: 22px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.2px; }
-  .head span { color: var(--g4); font-size: 14px; }
-
-  .shelf {
-    display: grid; gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  .feature {
+    position: relative; margin-top: clamp(36px, 5vw, 64px); border-radius: 18px; overflow: hidden;
+    min-height: clamp(260px, 34vw, 440px); display: grid; grid-template-columns: 1.4fr 1fr; background: var(--g1);
   }
-  .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 156px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .feature .bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(40px) brightness(.45) saturate(1.2); transform: scale(1.1); }
+  .feature .shot { position: relative; margin: clamp(16px, 2.4vw, 28px); border-radius: 12px; overflow: hidden; background: var(--black); }
+  .feature .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .feature .copy { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(20px, 3vw, 40px); padding-left: 0; }
+  .feature .kicker { color: var(--g5); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .feature h3 { font-weight: 900; font-stretch: 75%; font-size: clamp(36px, 4.6vw, 68px); line-height: .92; letter-spacing: -0.01em; text-wrap: balance; }
+  .feature .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
 
-  /* ---------- covers ---------- */
-  .cover {
-    position: relative; display: block; width: 100%; aspect-ratio: 3 / 4;
-    border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left;
-    background: var(--g1); color: var(--white);
+  /* ---------- tiles ---------- */
+  .shelf { display: grid; gap: 22px 16px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+  .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; scroll-snap-type: x proximity; }
+  .row > * { scroll-snap-align: start; }
+  .tile { display: block; color: var(--white); text-decoration: none; }
+  .art {
+    position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--g1);
     container-type: inline-size;
   }
-  .cover .art { position: absolute; inset: 0; opacity: .9; }
-  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .cover .name {
-    position: absolute; left: 12px; right: 12px; bottom: 12px;
-    font-weight: 800; font-stretch: 68%; line-height: .95; letter-spacing: -0.2px;
-    text-wrap: balance; overflow-wrap: break-word;
-  }
-  .cover.has-img .name { display: none; }
-  .cover.has-img::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); border-radius: 10px; }
-  .cover:hover, .cover:focus-visible { background: var(--white); color: var(--black); }
-  .cover:hover .art, .cover:focus-visible .art { opacity: 0; }
-  .cover.has-img:hover img { filter: brightness(1.12); }
-  .cover:focus-visible { outline-offset: 2px; }
-
-  /* patterns: shades of grey only */
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .art::after { content: ""; position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); pointer-events: none; }
+  .tile:hover .art img, .tile:focus-visible .art img { transform: scale(1.045); }
+  .tile:hover .cap, .tile:focus-visible .cap { color: var(--white); }
+  .tile:focus-visible { outline: none; }
+  .tile:focus-visible .art { outline: 2px solid var(--white); outline-offset: 3px; }
+  .cap { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--g5); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fallback { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 12px; font-weight: 800; font-stretch: 68%; line-height: .95; text-wrap: balance; overflow-wrap: break-word; font-size: 17cqw; }
   .p0 { background: repeating-linear-gradient(135deg, #1b1b1b 0 10px, #101010 10px 20px); }
   .p1 { background: radial-gradient(#2c2c2c 1.4px, transparent 1.6px) 0 0 / 12px 12px, #111; }
   .p2 { background: linear-gradient(#232323 1px, transparent 1px) 0 0 / 100% 14px, #0f0f0f; }
   .p3 { background: repeating-radial-gradient(circle at 100% 0, #1d1d1d 0 9px, #0f0f0f 9px 18px); }
-  .p4 { background: linear-gradient(90deg, #1e1e1e 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(#1e1e1e 1px, transparent 1px) 0 0 / 16px 16px, #0e0e0e; }
-  .p5 { background: conic-gradient(from 45deg at 50% 50%, #1a1a1a 0 25%, #101010 0 50%) 0 0 / 28px 28px; }
 
   .empty { color: var(--g4); padding: 40px 0; font-size: 16px; }
-  .empty b { color: var(--white); }
+
+  /* ---------- game page ---------- */
+  .gp-top { position: relative; margin: 0 calc(-1 * var(--pad)); padding: 28px var(--pad) 44px; overflow: hidden; }
+  .gp-top .bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(60px) brightness(.38) saturate(1.25); transform: scale(1.15); }
+  .gp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, var(--black)); pointer-events: none; }
+  .gp-top > * { position: relative; z-index: 1; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--g5); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .crumb:hover { color: var(--white); }
+  .gp-title { font-weight: 900; font-stretch: 78%; font-size: clamp(44px, 6.4vw, 96px); line-height: .9; letter-spacing: -0.015em; margin: 18px 0 28px; text-wrap: balance; max-width: 18ch; }
+  .gp-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
+  .gp-media { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--g1); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .gp-media .blur { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(30px) brightness(.5); }
+  .gp-media img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+  .gp-media .fallback { font-size: 9cqw; padding: 28px; }
+  .gp-media { container-type: inline-size; }
+  .gp-side { background: rgba(18,18,18,.82); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 22px; }
+  .gp-side .capsule { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--g2); margin-bottom: 18px; position: relative; container-type: inline-size; }
+  .gp-side .capsule img { width: 100%; height: 100%; object-fit: cover; }
+  .gp-side .capsule .fallback { font-size: 11cqw; }
+  .gp-side .btn.big { width: 100%; }
+  .gp-side .sub { display: flex; gap: 8px; margin-top: 10px; }
+  .gp-side .sub .btn { flex: 1; padding: 10px 12px; font-size: 14px; }
+  .facts { margin-top: 20px; display: grid; gap: 0; }
+  .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+  .facts dt { color: var(--g4); }
+  .facts dd { color: var(--white); font-weight: 600; text-align: right; }
+
+  .gp-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 36px); margin-top: 8px; }
+  .gp-body h2 { font-size: 20px; font-weight: 800; font-stretch: 110%; margin-bottom: 12px; }
+  .gp-body p { color: var(--g5); max-width: 68ch; line-height: 1.6; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--g2); color: var(--g5); }
+  .controls { display: grid; gap: 8px; }
+  .controls div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--g5); }
+  .controls kbd { font: 700 12px var(--font); color: var(--white); background: var(--g2); border: 1px solid var(--g3); border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px; }
 
   /* ---------- player ---------- */
-  .player { position: fixed; inset: 0; z-index: 20; background: var(--black); display: none; flex-direction: column; }
+  .player { position: fixed; inset: 0; z-index: 50; background: var(--black); display: none; flex-direction: column; }
   .player.open { display: flex; }
-  .pbar {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
-    padding: 10px clamp(12px, 3vw, 24px); border-bottom: 1px solid var(--g2);
-  }
-  .pbar h1 { font-size: 17px; font-weight: 800; font-stretch: 112%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px clamp(12px, 3vw, 24px); border-bottom: 1px solid var(--g2); }
+  .pbar h1 { font-size: 16px; font-weight: 800; font-stretch: 110%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbar .right { display: flex; gap: 8px; justify-content: flex-end; }
+  .pbar .btn { padding: 8px 16px; font-size: 14px; }
   .frame { flex: 1; width: 100%; border: 0; background: var(--black); }
 
+  footer { padding: 40px var(--pad); color: var(--g4); font-size: 13px; border-top: 1px solid var(--g2); }
+
+  @media (max-width: 900px) {
+    .feature { grid-template-columns: 1fr; }
+    .feature .shot { aspect-ratio: 16 / 9; margin-bottom: 0; }
+    .feature .copy { padding: 20px; }
+    .gp-grid, .gp-body { grid-template-columns: 1fr; }
+    .gp-side .capsule { display: none; }
+  }
   @media (max-width: 720px) {
     .top { grid-template-columns: auto 1fr; gap: 12px 14px; }
     .top .search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
     .nav { justify-self: end; }
     .search kbd { display: none; }
-    .shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-    .row { grid-auto-columns: 120px; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 18px 12px; }
+    .row { grid-auto-columns: 128px; }
     .pbar { grid-template-columns: auto 1fr auto; }
     .pbar .restart { display: none; }
   }
@@ -149,8 +192,8 @@
 </head>
 <body>
 
-<div class="top">
-  <div class="logo">G4M3</div>
+<header class="top">
+  <a class="logo" href="#">G4M3</a>
   <label class="search">
     <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
     <kbd>/</kbd>
@@ -159,353 +202,493 @@
     <a href="#" id="navHome">Home</a>
     <a href="#games" id="navGames">Games</a>
   </nav>
-</div>
+</header>
 
 <main>
-  <div class="page" id="home">
+  <!-- HOME -->
+  <div id="home" hidden>
     <div class="hero">
       <h1>G4M3</h1>
-      <p><b id="heroCount">All your games</b>, one click away. No downloads, nothing to install.</p>
-      <a class="btn" href="#games">Browse games</a>
+      <p><b id="heroCount">Your games</b>, all in one place. Pick one and play right in your browser.</p>
     </div>
-    <section id="recent" hidden>
+
+    <div class="feature" id="feature"></div>
+
+    <section id="recentSec" hidden>
       <div class="head"><h2>Recently played</h2></div>
       <div class="shelf row" id="recentShelf"></div>
     </section>
+
+    <section id="favSec" hidden>
+      <div class="head"><h2>Favorites</h2></div>
+      <div class="shelf row" id="favShelf"></div>
+    </section>
+
     <section>
-      <div class="head"><h2>Try something new</h2></div>
+      <div class="head"><h2>Try something new</h2><a href="#games">See all games</a></div>
       <div class="shelf row" id="pickShelf"></div>
     </section>
   </div>
 
-  <div class="page" id="gamesPage" hidden>
+  <!-- ALL GAMES -->
+  <div id="gamesPage" hidden>
     <section>
-      <div class="head"><h2 id="allTitle">All games</h2><span id="count"></span></div>
+      <div class="head"><h2 id="allTitle">All games</h2><span class="meta" id="count"></span></div>
       <div class="shelf" id="shelf"></div>
     </section>
   </div>
+
+  <!-- GAME PAGE -->
+  <div id="gamePage" hidden></div>
 </main>
+
+<footer>Press <b>/</b> to search. Press <b>Esc</b> to leave a game.</footer>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="pbar">
-    <div><button class="btn ghost" onclick="closeGame()">Back</button></div>
+    <div><button class="btn ghost" id="pBack">Back</button></div>
     <h1 id="ptitle"></h1>
     <div class="right">
-      <button class="btn ghost restart" onclick="restartGame()">Restart</button>
-      <button class="btn" onclick="fullscreen()">Fullscreen</button>
+      <button class="btn ghost restart" id="pRestart">Restart</button>
+      <button class="btn" id="pFull">Fullscreen</button>
     </div>
   </div>
   <iframe class="frame" id="frame" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
 </div>
 
 <script>
-  // ------------------------------------------------------------------
-  // Games in games/ show up on their own (the repo has to be public).
-  // A game can be a single file (games/Name.html) or a folder
-  // (games/name/index.html).
+  // ==================================================================
+  // YOUR GAMES
+  //   file: the exact file name in the games folder
+  //   name: how it shows on the site
+  //   img:  the picture in the thumbnails folder (without .png)
+  // To add a game, copy a line and change it.
+  // ==================================================================
+  const GAMES = [
+    { file: "1v1lol.html", name: "1v1.LOL", img: "1v1lol" },
+    { file: "Bank Robbery.html", name: "Bank Robbery", img: "bankrobbery1" },
+    { file: "Bouncemasters.html", name: "Bouncemasters", img: "bouncemasters" },
+    { file: "Cookie Clicker.html", name: "Cookie Clicker", img: "cookieclicker" },
+    { file: "Crossy Road.html", name: "Crossy Road", img: "crossyroad" },
+    { file: "Cuphead.html", name: "Cuphead", img: "cuphead" },
+    { file: "DOOM.html", name: "DOOM", img: "doom1" },
+    { file: "Doodle Jump.html", name: "Doodle Jump", img: "doodlejump" },
+    { file: "Doom 2.html", name: "DOOM II", img: "doom2" },
+    { file: "Drift Hunters.html", name: "Drift Hunters", img: "drifthunters" },
+    { file: "Endoparasitic 2.html", name: "Endoparasitic 2", img: "endoparasitic2" },
+    { file: "Endoparasitic.html", name: "Endoparasitic", img: "endoparasitic1" },
+    { file: "Escape Road 2.html", name: "Escape Road 2", img: "escaperoad2" },
+    { file: "Escape Road.html", name: "Escape Road", img: "escaperoad1" },
+    { file: "Fallout.html", name: "Fallout", img: "fallout" },
+    { file: "Five Nights at Candy's 2.html", name: "Five Nights at Candy's 2", img: "fnac2" },
+    { file: "Five Nights at Candy's.html", name: "Five Nights at Candy's", img: "fnac1" },
+    { file: "Flappy Bird.html", name: "Flappy Bird", img: "flappybird" },
+    { file: "Football Bros.html", name: "Football Bros", img: "footballbros" },
+    { file: "Fruit Ninja.html", name: "Fruit Ninja", img: "fruitninja" },
+    { file: "Granny 2.html", name: "Granny 2", img: "granny2" },
+    { file: "Granny.html", name: "Granny", img: "granny1" },
+    { file: "Half Life.html", name: "Half-Life", img: "halflife" },
+    { file: "Hill Climb Racing Lite.html", name: "Hill Climb Racing Lite", img: "hillclimbracing" },
+    { file: "Hollow Knight.html", name: "Hollow Knight", img: "hollowknight" },
+    { file: "Iron Lung.html", name: "Iron Lung", img: "ironlung" },
+    { file: "Johnny Trigger.html", name: "Johnny Trigger", img: "johnnytrigger" },
+    { file: "Kindergarten 3.html", name: "Kindergarten 3", img: "kindergarten3" },
+    { file: "Learn to Fly 3.html", name: "Learn to Fly 3", img: "learntofly3" },
+    { file: "Minecraft 1.12.2.html", name: "Minecraft 1.12.2", img: "1.12.2" },
+    { file: "Moto X3M.html", name: "Moto X3M", img: "motox3m" },
+    { file: "Nazi Zombies_ Portable.html", name: "Nazi Zombies: Portable", img: "nazizombies" },
+    { file: "OMORI.html", name: "OMORI", img: "omori" },
+    { file: "OvO 2.html", name: "OvO 2", img: "ovo" },
+    { file: "Papers, Please.html", name: "Papers, Please", img: "papersplease" },
+    { file: "Peggle.html", name: "Peggle", img: "peggle" },
+    { file: "Pixel Gun Survival.html", name: "Pixel Gun Survival", img: "pixelgun" },
+    { file: "Plants vs Zombies.html", name: "Plants vs. Zombies", img: "plantsvszombies1" },
+    { file: "Plants vs. Zombies 2 Gardenless.html", name: "Plants vs. Zombies 2: Gardenless", img: "plantsvszombies2" },
+    { file: "Pokemon Red.html", name: "Pokémon Red", img: "pokemon" },
+    { file: "Ragdoll Archers.html", name: "Ragdoll Archers", img: "ragdollarchers" },
+    { file: "Ragdoll Hit.html", name: "Ragdoll Hit", img: "ragdollhit" },
+    { file: "Retro Bowl College.html", name: "Retro Bowl College", img: "retrobowlcollege" },
+    { file: "Slime Rancher.html", name: "Slime Rancher", img: "slimerancher" },
+    { file: "Slope.html", name: "Slope", img: "slope" },
+    { file: "Smash Karts.html", name: "Smash Karts", img: "smashkarts" },
+    { file: "Snow Rider 3D.html", name: "Snow Rider 3D", img: "snowrider3d" },
+    { file: "Soccer Random.html", name: "Soccer Random", img: "soccerrandom" },
+    { file: "Stardew Valley.html", name: "Stardew Valley", img: "stardewvalley" },
+    { file: "Steal A Brainrot.html", name: "Steal a Brainrot", img: "stealabrainrot" },
+    { file: "Super Mario 64.html", name: "Super Mario 64", img: "supermario64" },
+    { file: "amongus.html", name: "Among Us", img: "amonus" },
+    { file: "bankrobbery2.html", name: "Bank Robbery 2", img: "bankrobbery2" },
+    { file: "baseballbros.html", name: "Baseball Bros", img: "baseballbros" },
+    { file: "bindingofisaac.html", name: "The Binding of Isaac", img: "bindingofisaac" },
+    { file: "bitLife.html", name: "BitLife", img: "bitlife" },
+    { file: "bitplanes.html", name: "Bit Planes", img: "bitplanes" },
+    { file: "clFNAF.html", name: "Five Nights at Freddy's", img: "fnaf1" },
+    { file: "clFNAF2.html", name: "Five Nights at Freddy's 2", img: "fnaf2" },
+    { file: "clFNAF3.html", name: "Five Nights at Freddy's 3", img: "fnaf3" },
+    { file: "clFNAF4.html", name: "Five Nights at Freddy's 4", img: "fnaf4" },
+    { file: "clbackrooms.html", name: "Backrooms", img: "backrooms" },
+    { file: "clbadparenting.html", name: "Bad Parenting", img: "badparenting" },
+    { file: "clbaldisbasicsremaster.html", name: "Baldi's Basics", img: "baldisbasics" },
+    { file: "clbasketballstars.html", name: "Basketball Stars", img: "basketballstars" },
+    { file: "clbasketbros.html", name: "Basket Bros", img: "basketbros" },
+    { file: "clbasketrandom.html", name: "Basket Random", img: "basketrandom" },
+    { file: "clblockblast.html", name: "Block Blast", img: "blockblast" },
+    { file: "clboxingrandom.html", name: "Boxing Random", img: "boxingrandom" },
+    { file: "clbuildnowgg.html", name: "BuildNow GG", img: "buildnow" },
+    { file: "clcoreball.html", name: "Core Ball", img: "coreball" },
+    { file: "clcuttherope.html", name: "Cut the Rope", img: "cuttherope" },
+    { file: "cldriftboss.html", name: "Drift Boss", img: "driftboss" },
+    { file: "clescaperoad3.html", name: "Escape Road 3", img: "escaperoad3" },
+    { file: "clfearstofathomhomealone.html", name: "Fears to Fathom: Home Alone", img: "fearstofathom" },
+    { file: "clfnaf4halloween.html", name: "FNAF 4: Halloween Edition", img: "fnaf4halloween" },
+    { file: "clfnafps.html", name: "FNAF: Pizzeria Simulator", img: "ffps" },
+    { file: "clfnafsl.html", name: "FNAF: Sister Location", img: "fnafsl" },
+    { file: "clfnafucn.html", name: "Ultimate Custom Night", img: "ucn" },
+    { file: "clgooglebaseball.html", name: "Google Baseball", img: "googlebaseball" },
+    { file: "clgranny3.html", name: "Granny 3", img: "granny3" },
+    { file: "clgrowagarden.html", name: "Grow a Garden", img: "gag" },
+    { file: "cljellydrift.html", name: "Jelly Drift", img: "jellydrift" },
+    { file: "clmelonplayground.html", name: "Melon Playground", img: "melonplayground" },
+    { file: "clretrobowl.html", name: "Retro Bowl", img: "retrobowl" },
+    { file: "clschoolboyrunaway.html", name: "Schoolboy Runaway", img: "schoolboyrunaway" },
+    { file: "clslenderman.html", name: "Slenderman", img: "slenderman" },
+    { file: "clstickmanhook.html", name: "Stickman Hook", img: "stickmanhook" },
+    { file: "clsubwaysurferssanfrancisco (1).html", name: "Subway Surfers", img: "subwaysurfers" },
+    { file: "clsurvivalracev2.html", name: "Survival Race", img: "survivalrace" },
+    { file: "clultrakill.html", name: "ULTRAKILL", img: "ultrakill" },
+    { file: "eaglercraft.dev_Vanilla_1.8.8_JS.html", name: "Minecraft 1.8.8", img: "1.8.8" },
+    { file: "superhot.html", name: "SUPERHOT", img: "superhot" },
+    { file: "supermariobros.html", name: "Super Mario Bros.", img: "supermariobros" },
+    { file: "terraria.html", name: "Terraria", img: "terraria" },
+    { file: "theyarecoming.html", name: "They Are Coming", img: "theyarecoming" },
+    { file: "tinyfishing.html", name: "Tiny Fishing", img: "tinyfishing" },
+    { file: "tombofthemask.html", name: "Tomb of the Mask", img: "tombofthemask" },
+    { file: "undertale.html", name: "UNDERTALE", img: "undertale" },
+    { file: "volleyrandom.html", name: "Volley Random", img: "volleyrandom" },
+  ];
+  // ==================================================================
+  // OPTIONAL EXTRA INFO for a game's page. Everything is optional.
+  // Use the same file name as above. Example:
   //
-  // NAMES: how a file's name shows on the site. The key is the file name
-  // in lowercase with letters and numbers only (no spaces, no .html, no
-  // "cl" at the start). Files not listed here get a best-guess name.
-  //
-  // PICTURES (optional): put them in the thumbnails folder, named like
-  // the game file without .html. Example: thumbnails/Cuphead.png for
-  // games/Cuphead.html. Works with .png, .jpg, .jpeg or .webp.
-  // ------------------------------------------------------------------
-  const NAMES = {
-    "1v1lol": "1v1.LOL",
-    "amongus": "Among Us",
-    "backrooms": "Backrooms",
-    "badparenting": "Bad Parenting",
-    "baldisbasicsremaster": "Baldi's Basics",
-    "bankrobbery": "Bank Robbery",
-    "bankrobbery2": "Bank Robbery 2",
-    "baseballbros": "Baseball Bros",
-    "basketballstars": "Basketball Stars",
-    "basketbros": "Basket Bros",
-    "basketrandom": "Basket Random",
-    "bindingofisaac": "The Binding of Isaac",
-    "bitlife": "BitLife",
-    "bitplanes": "Bit Planes",
-    "blockblast": "Block Blast",
-    "bouncemasters": "Bouncemasters",
-    "boxingrandom": "Boxing Random",
-    "buildnowgg": "BuildNow GG",
-    "cookieclicker": "Cookie Clicker",
-    "coreball": "Core Ball",
-    "crossyroad": "Crossy Road",
-    "cuphead": "Cuphead",
-    "cuttherope": "Cut the Rope",
-    "doodlejump": "Doodle Jump",
-    "doom": "DOOM",
-    "doom2": "DOOM II",
-    "driftboss": "Drift Boss",
-    "drifthunters": "Drift Hunters",
-    "escaperoad2": "Escape Road 2",
-    "escaperoad3": "Escape Road 3",
-    "fearstofathomhomealone": "Fears to Fathom: Home Alone",
-    "fnaf": "Five Nights at Freddy's",
-    "fnaf2": "Five Nights at Freddy's 2",
-    "fnaf3": "Five Nights at Freddy's 3",
-    "fnaf4": "Five Nights at Freddy's 4",
-    "fnaf4halloween": "FNAF 4: Halloween Edition",
-    "fnafps": "FNAF: Pizzeria Simulator",
-    "fnafsl": "FNAF: Sister Location",
-    "fnafucn": "Ultimate Custom Night",
-    "googlebaseball": "Google Baseball",
-    "granny3": "Granny 3",
-    "growagarden": "Grow a Garden",
-    "jellydrift": "Jelly Drift",
-    "melonplayground": "Melon Playground",
-    "retrobowl": "Retro Bowl",
-    "schoolboyrunaway": "Schoolboy Runaway",
-    "slenderman": "Slenderman",
-    "stickmanhook": "Stickman Hook",
-    "subwaysurferssanfrancisco": "Subway Surfers",
-    "survivalracev2": "Survival Race",
-    "ultrakill": "ULTRAKILL",
+  //   "Cuphead.html": {
+  //     about: "A few sentences about the game.",
+  //     tags: ["Platformer", "Boss fights"],
+  //     controls: [["Move", "Arrow keys"], ["Jump", "Z"], ["Shoot", "X"]]
+  //   },
+  // ==================================================================
+  const INFO = {
   };
 
-  // Files in games/ (exact file names). Anything else in the folder is
-  // also picked up automatically when the repo is public.
-  const FILES = [
-    "1v1lol.html",
-    "Bank Robbery.html",
-    "Bouncemasters.html",
-    "Cookie Clicker.html",
-    "Crossy Road.html",
-    "Cuphead.html",
-    "DOOM.html",
-    "Doodle Jump.html",
-    "Doom 2.html",
-    "Drift Hunters.html",
-    "amongus.html",
-    "bankrobbery2.html",
-    "baseballbros.html",
-    "bindingofisaac.html",
-    "bitLife.html",
-    "bitplanes.html",
-    "clFNAF.html",
-    "clFNAF2.html",
-    "clFNAF3.html",
-    "clFNAF4.html",
-    "clbackrooms.html",
-    "clbadparenting.html",
-    "clbaldisbasicsremaster.html",
-    "clbasketballstars.html",
-    "clbasketbros.html",
-    "clbasketrandom.html",
-    "clblockblast.html",
-    "clboxingrandom.html",
-    "clbuildnowgg.html",
-    "clcoreball.html",
-    "clcuttherope.html",
-    "cldriftboss.html",
-    "clescaperoad-2.html",
-    "clescaperoad3.html",
-    "clfearstofathomhomealone.html",
-    "clfnaf4halloween.html",
-    "clfnafps.html",
-    "clfnafsl.html",
-    "clfnafucn.html",
-    "clgooglebaseball.html",
-    "clgranny3.html",
-    "clgrowagarden.html",
-    "cljellydrift.html",
-    "clmelonplayground.html",
-    "clretrobowl.html",
-    "clschoolboyrunaway.html",
-    "clslenderman.html",
-    "clstickmanhook.html",
-    "clsubwaysurferssanfrancisco (1).html",
-    "clsurvivalracev2.html",
-    "clultrakill.html",
-  ];
-
-  const REPO = "Unblookk/G4m3";
   const DIR = "games";
-
-  // ---------- names ----------
-  function baseName(file) {
-    return file.replace(/\.html?$/i, "").replace(/\s*\(\d+\)$/, "").replace(/^cl(?=[a-zA-Z])/, "");
-  }
-  const keyOf = file => baseName(file).toLowerCase().replace(/[^a-z0-9]/g, "");
-  function niceName(file) {
-    const k = keyOf(file);
-    if (NAMES[k]) return NAMES[k];
-    return baseName(file)
-      .replace(/[-_]+/g, " ")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/([a-zA-Z])(\d)/g, "$1 $2")
-      .replace(/\s+/g, " ").trim()
-      .replace(/\b\w/g, c => c.toUpperCase());
-  }
+  const THUMBS = "thumbnails";
+  const REPO = "Unblookk/G4m3";
+  const RECENT_MAX = 7;
 
   // ---------- storage ----------
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
+  const stats = () => store.get("g4m3_stats", {});
+  const favs = () => store.get("g4m3_favs", []);
 
-  // ---------- games ----------
-  let games = [];
-  const path = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/index.html` : `${DIR}/${encodeURIComponent(g.id)}`;
-  const THUMBS = "thumbnails";
-  const thumbBase = g => `${THUMBS}/${encodeURIComponent(g.id.replace(/\.html?$/i, ""))}`;
-  const THUMB_EXT = [".png", ".jpg", ".jpeg", ".webp"];
-  const thumbFound = {};
+  // ---------- data ----------
+  const games = GAMES.slice().sort((a, b) =>
+    a.name.replace(/^the /i, "").localeCompare(b.name.replace(/^the /i, ""), undefined, { numeric: true }));
+  const byFile = Object.fromEntries(games.map(g => [g.file, g]));
+  const gameUrl = g => `${DIR}/${encodeURIComponent(g.file)}`;
+  const imgUrl = g => g.img ? `${THUMBS}/${encodeURIComponent(g.img)}.png` : "";
+  const pageHash = g => "#game/" + encodeURIComponent(g.file);
+  let sizes = {};
 
-  async function load() {
-    const items = FILES.map(f => ({ id: f, dir: false }));
+  // file sizes, when GitHub answers (optional)
+  (async () => {
     try {
-      let extra = null;
-      try { extra = JSON.parse(sessionStorage.getItem("g4m3_list_v3")); } catch (e) {}
-      if (!Array.isArray(extra)) {
-        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            extra = data
-              .filter(f => (f.type === "dir" && f.name !== "thumbs") || (f.type === "file" && /\.html?$/i.test(f.name)))
-              .map(f => ({ id: f.name, dir: f.type === "dir" }));
-            try { sessionStorage.setItem("g4m3_list_v3", JSON.stringify(extra)); } catch (e) {}
-          }
-        }
-      }
-      (extra || []).forEach(it => {
-        if (it && typeof it.id === "string" && !items.some(x => x.id === it.id)) items.push(it);
-      });
+      const cached = JSON.parse(sessionStorage.getItem("g4m3_sizes") || "null");
+      if (cached) { sizes = cached; return; }
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data)) data.forEach(f => { sizes[f.name] = f.size; });
+      sessionStorage.setItem("g4m3_sizes", JSON.stringify(sizes));
+      if (location.hash.startsWith("#game/")) route();
     } catch (e) {}
-    games = items.map(it => ({ ...it, name: niceName(it.id) }))
-      .sort((a, b) => a.name.replace(/^the /i, "").localeCompare(b.name.replace(/^the /i, ""), undefined, { numeric: true }));
-    render();
-  }
+  })();
 
-  // ---------- covers ----------
+  // ---------- helpers ----------
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    kids.flat().forEach(c => c != null && n.append(c));
+    return n;
+  };
   function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-  function fontSize(name) {
-    const longest = Math.max(...name.split(" ").map(w => w.length));
-    if (longest > 11 || name.length > 26) return 13.5;
-    if (longest > 8 || name.length > 16) return 16.7;
-    return 20.5;
-  }
-  function cover(g) {
-    const b = document.createElement("button");
-    b.className = "cover";
-    b.title = g.name;
-    b.setAttribute("aria-label", "Play " + g.name);
-    const art = document.createElement("div");
-    art.className = "art p" + (hash(g.id) % 6);
-    const name = document.createElement("div");
-    name.className = "name";
-    name.textContent = g.name;
-    name.style.fontSize = fontSize(g.name) + "cqw";
-    if (thumbFound[g.id] !== null) {
-      const img = new Image();
-      img.alt = "";
-      let i = 0;
-      img.onload = () => { thumbFound[g.id] = img.src; b.classList.add("has-img"); b.prepend(img); };
-      img.onerror = () => {
-        i++;
-        if (i < THUMB_EXT.length) img.src = thumbBase(g) + THUMB_EXT[i];
-        else thumbFound[g.id] = null;
-      };
-      img.src = thumbFound[g.id] || thumbBase(g) + THUMB_EXT[0];
+  function fallback(g) { return el("div", { class: "fallback p" + (hash(g.file) % 4), text: g.name }); }
+  function picture(g, cls) {
+    const box = el("div", { class: cls });
+    const f = fallback(g);
+    box.append(f);
+    if (g.img) {
+      const im = el("img", { alt: "", loading: "lazy", decoding: "async" });
+      im.onload = () => f.remove();
+      im.onerror = () => im.remove();
+      im.src = imgUrl(g);
+      box.append(im);
     }
-    b.append(art, name);
-    b.onclick = () => openGame(g);
-    return b;
+    return box;
+  }
+  function fmtTime(sec) {
+    if (!sec) return "None yet";
+    if (sec < 60) return "Under a minute";
+    const m = Math.round(sec / 60);
+    if (m < 60) return m + (m === 1 ? " minute" : " minutes");
+    const h = Math.floor(m / 60), r = m % 60;
+    return h + (h === 1 ? " hour" : " hours") + (r ? " " + r + " min" : "");
+  }
+  function fmtAgo(ts) {
+    if (!ts) return "Never";
+    const s = (Date.now() - ts) / 1000;
+    if (s < 90) return "Just now";
+    if (s < 3600) return Math.round(s / 60) + " minutes ago";
+    if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? " hour ago" : " hours ago"); }
+    const d = Math.round(s / 86400);
+    if (d === 1) return "Yesterday";
+    if (d < 30) return d + " days ago";
+    return new Date(ts).toLocaleDateString();
+  }
+  function fmtSize(b) {
+    if (b == null) return null;
+    if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + " KB";
+    return (b / 1024 / 1024).toFixed(1) + " MB";
+  }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- tiles ----------
+  function tile(g) {
+    return el("a", { class: "tile", href: pageHash(g), title: g.name },
+      picture(g, "art"),
+      el("div", { class: "cap", text: g.name }));
   }
 
-  // ---------- pages ----------
-  const q = document.getElementById("q");
-  const RECENT_MAX = 7;
-  let picks = null;
-
-  function showPage() {
-    const onGames = location.hash === "#games";
-    document.getElementById("home").hidden = onGames;
-    document.getElementById("gamesPage").hidden = !onGames;
-    document.getElementById("navHome").toggleAttribute("aria-current", !onGames);
-    document.getElementById("navGames").toggleAttribute("aria-current", onGames);
-    if (onGames) document.getElementById("navGames").setAttribute("aria-current", "page");
-    else document.getElementById("navHome").setAttribute("aria-current", "page");
-    render();
-  }
-
+  // ---------- home ----------
+  let picks = null, featured = null;
   function renderHome() {
-    const recent = store.get("g4m3_recent", []).map(id => games.find(g => g.id === id)).filter(Boolean).slice(0, RECENT_MAX);
-    document.getElementById("recent").hidden = recent.length === 0;
-    document.getElementById("recentShelf").replaceChildren(...recent.map(cover));
-    if (!picks) {
-      const pool = games.filter(g => !recent.includes(g));
-      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      picks = pool.slice(0, 10);
+    document.getElementById("heroCount").textContent = games.length + " games";
+    const recent = store.get("g4m3_recent", []).map(f => byFile[f]).filter(Boolean).slice(0, RECENT_MAX);
+    document.getElementById("recentSec").hidden = !recent.length;
+    document.getElementById("recentShelf").replaceChildren(...recent.map(tile));
+
+    const fav = favs().map(f => byFile[f]).filter(Boolean);
+    document.getElementById("favSec").hidden = !fav.length;
+    document.getElementById("favShelf").replaceChildren(...fav.map(tile));
+
+    if (!featured) {
+      const pool = shuffle(games.filter(g => g.img));
+      featured = pool[0] || games[0];
+      picks = pool.filter(g => g !== featured && !recent.includes(g)).slice(0, 12);
     }
-    document.getElementById("pickShelf").replaceChildren(...picks.map(cover));
-    document.getElementById("heroCount").textContent = games.length ? `${games.length} games` : "All your games";
+    document.getElementById("pickShelf").replaceChildren(...picks.map(tile));
+
+    const g = featured, box = document.getElementById("feature");
+    box.hidden = !g;
+    if (!g) return;
+    box.replaceChildren(
+      el("div", { class: "bg", style: g.img ? `background-image:url("${imgUrl(g)}")` : "" }),
+      el("a", { class: "shot", href: pageHash(g), "aria-label": g.name }, picture(g, "art-fill")),
+      el("div", { class: "copy" },
+        el("div", { class: "kicker", text: "Featured today" }),
+        el("h3", { text: g.name }),
+        el("div", { class: "actions" },
+          el("button", { class: "btn big", onclick: () => play(g) }, playIcon(), "Play"),
+          el("a", { class: "btn ghost", href: pageHash(g) }, "View game"))));
+    const shot = box.querySelector(".art-fill");
+    shot.style.cssText = "position:absolute;inset:0;container-type:inline-size";
   }
 
+  // ---------- all games ----------
+  const q = document.getElementById("q");
   function renderGames() {
     const term = q.value.trim().toLowerCase();
-    const list = term ? games.filter(g => g.name.toLowerCase().includes(term) || g.id.toLowerCase().includes(term)) : games;
+    const list = term ? games.filter(g => g.name.toLowerCase().includes(term) || g.file.toLowerCase().includes(term)) : games;
     const shelf = document.getElementById("shelf");
-    shelf.replaceChildren(...list.map(cover));
     document.getElementById("allTitle").textContent = term ? "Results" : "All games";
-    document.getElementById("count").textContent = games.length ? list.length : "";
-    if (!games.length) {
-      shelf.innerHTML = '<p class="empty">No games found. Add .html files to the <b>games</b> folder in your repo and they will show up here.</p>';
-    } else if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = `Nothing matches "${q.value.trim()}". Try a shorter search.`;
-      shelf.replaceChildren(p);
+    document.getElementById("count").textContent = list.length + (list.length === 1 ? " game" : " games");
+    if (!list.length) {
+      shelf.replaceChildren(el("p", { class: "empty", text: `Nothing matches "${q.value.trim()}". Try a shorter search.` }));
+      return;
     }
+    shelf.replaceChildren(...list.map(tile));
   }
 
-  function render() {
-    if (location.hash === "#games") renderGames(); else renderHome();
+  // ---------- game page ----------
+  function playIcon() {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/>';
+    return s;
+  }
+  function related(g) {
+    const words = g.name.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").filter(w => w.length > 2 && !["the", "and"].includes(w));
+    const first = words[0];
+    const same = games.filter(x => x !== g && first && x.name.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").includes(first));
+    const fnaf = /freddy|fnaf|custom night/i.test(g.name) ? games.filter(x => x !== g && /freddy|fnaf|custom night/i.test(x.name)) : [];
+    const pool = [...new Set([...fnaf, ...same])];
+    return [...pool, ...shuffle(games.filter(x => x !== g && !pool.includes(x) && x.img))].slice(0, 12);
+  }
+  function renderGame(file) {
+    const g = byFile[file];
+    const page = document.getElementById("gamePage");
+    if (!g) {
+      page.replaceChildren(el("p", { class: "empty", text: "That game isn't on the site. It may have been renamed or removed." }),
+        el("a", { class: "btn", href: "#games" }, "See all games"));
+      return;
+    }
+    document.title = g.name + " - G4M3";
+    const s = stats()[g.file] || {};
+    const info = INFO[g.file] || {};
+    const isFav = favs().includes(g.file);
+
+    const favBtn = el("button", { class: "btn ghost", "aria-pressed": String(isFav) }, isFav ? "In favorites" : "Add to favorites");
+    favBtn.onclick = () => {
+      let f = favs();
+      if (f.includes(g.file)) f = f.filter(x => x !== g.file); else f.unshift(g.file);
+      store.set("g4m3_favs", f);
+      const on = f.includes(g.file);
+      favBtn.setAttribute("aria-pressed", String(on));
+      favBtn.textContent = on ? "In favorites" : "Add to favorites";
+    };
+    const shareBtn = el("button", { class: "btn ghost" }, "Copy link");
+    shareBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(location.href); shareBtn.textContent = "Link copied"; }
+      catch (e) { shareBtn.textContent = "Copy failed"; }
+      setTimeout(() => { shareBtn.textContent = "Copy link"; }, 1800);
+    };
+
+    const facts = [
+      ["Last played", fmtAgo(s.last)],
+      ["Time played", fmtTime(s.secs)],
+      ["Times played", String(s.plays || 0)],
+      ["Size", fmtSize(sizes[g.file])],
+      ["Plays in", "Your browser"],
+    ].filter(f => f[1]);
+
+    const media = el("div", { class: "gp-media" });
+    if (g.img) media.append(el("div", { class: "blur", style: `background-image:url("${imgUrl(g)}")` }));
+    if (g.img) {
+      const im = el("img", { alt: g.name + " picture", src: imgUrl(g) });
+      im.onerror = () => { im.replaceWith(fallback(g)); };
+      media.append(im);
+    } else media.append(fallback(g));
+
+    const capsule = picture(g, "capsule");
+
+    const body = el("div", { class: "gp-body" });
+    const left = el("div"), right = el("div");
+    if (info.about) left.append(el("h2", { text: "About this game" }), el("p", { text: info.about }));
+    if (info.tags && info.tags.length) right.append(el("h2", { text: "Tags" }), el("div", { class: "tags" }, info.tags.map(t => el("span", { text: t }))));
+    if (info.controls && info.controls.length) {
+      right.append(el("h2", { text: "Controls", style: info.tags ? "margin-top:24px" : "" }),
+        el("div", { class: "controls" }, info.controls.map(([a, k]) => el("div", {}, el("span", { text: a }), el("kbd", { text: k })))));
+    }
+    body.append(left, right);
+    const hasBody = info.about || (info.tags && info.tags.length) || (info.controls && info.controls.length);
+
+    const more = related(g);
+
+    page.replaceChildren(...[
+      el("div", { class: "gp-top" },
+        el("div", { class: "bg", style: g.img ? `background-image:url("${imgUrl(g)}")` : "" }),
+        el("a", { class: "crumb", href: "#games" }, "All games"),
+        el("h1", { class: "gp-title", text: g.name }),
+        el("div", { class: "gp-grid" },
+          media,
+          el("aside", { class: "gp-side" },
+            capsule,
+            el("button", { class: "btn big", onclick: () => play(g) }, playIcon(), s.plays ? "Keep playing" : "Play now"),
+            el("div", { class: "sub" }, favBtn, shareBtn),
+            el("dl", { class: "facts" }, facts.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }))))))),
+      hasBody ? body : null,
+      el("section", {},
+        el("div", { class: "head" }, el("h2", { text: "More like this" })),
+        el("div", { class: "shelf row" }, more.map(tile)))].filter(Boolean));
   }
 
   // ---------- player ----------
   const player = document.getElementById("player");
   const frame = document.getElementById("frame");
-  let current = null;
-  function openGame(g) {
+  let current = null, startedAt = 0;
+  function logTime() {
+    if (!current || !startedAt) return;
+    const secs = Math.min(6 * 3600, Math.round((Date.now() - startedAt) / 1000));
+    const all = stats(), s = all[current.file] || {};
+    s.secs = (s.secs || 0) + secs;
+    s.last = Date.now();
+    all[current.file] = s;
+    store.set("g4m3_stats", all);
+    startedAt = Date.now();
+  }
+  function play(g) {
     current = g;
+    startedAt = Date.now();
+    const all = stats(), s = all[g.file] || {};
+    s.plays = (s.plays || 0) + 1; s.last = Date.now();
+    all[g.file] = s; store.set("g4m3_stats", all);
+    const r = store.get("g4m3_recent", []).filter(f => f !== g.file);
+    r.unshift(g.file); store.set("g4m3_recent", r.slice(0, RECENT_MAX));
     document.getElementById("ptitle").textContent = g.name;
-    frame.src = path(g);
+    frame.src = gameUrl(g);
     player.classList.add("open");
     document.body.style.overflow = "hidden";
-    const r = store.get("g4m3_recent", []).filter(id => id !== g.id);
-    r.unshift(g.id);
-    store.set("g4m3_recent", r.slice(0, RECENT_MAX));
     frame.focus();
   }
   function closeGame() {
+    logTime();
     frame.src = "about:blank";
     player.classList.remove("open");
     document.body.style.overflow = "";
-    current = null;
-    render();
+    current = null; startedAt = 0;
+    route();
   }
-  function restartGame() { if (current) frame.src = path(current); }
-  function fullscreen() { (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame); }
+  document.getElementById("pBack").onclick = closeGame;
+  document.getElementById("pRestart").onclick = () => { if (current) frame.src = gameUrl(current); };
+  document.getElementById("pFull").onclick = () => { (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame); };
+  window.addEventListener("pagehide", logTime);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) logTime(); else if (current) startedAt = Date.now(); });
 
-  q.addEventListener("input", () => {
-    if (location.hash !== "#games") location.hash = "games"; else render();
-  });
-  window.addEventListener("hashchange", () => { showPage(); window.scrollTo(0, 0); });
+  // ---------- routing ----------
+  function route() {
+    const h = location.hash;
+    const isGame = h.startsWith("#game/");
+    const isGames = h === "#games";
+    document.getElementById("home").hidden = isGame || isGames;
+    document.getElementById("gamesPage").hidden = !isGames;
+    document.getElementById("gamePage").hidden = !isGame;
+    document.getElementById("navHome").toggleAttribute("aria-current", !isGame && !isGames);
+    document.getElementById("navGames").toggleAttribute("aria-current", isGames);
+    document.querySelectorAll(".nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+    document.title = "G4M3";
+    if (isGame) renderGame(decodeURIComponent(h.slice(6)));
+    else if (isGames) renderGames();
+    else renderHome();
+  }
+  window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+
+  q.addEventListener("input", () => { if (location.hash !== "#games") location.hash = "games"; else renderGames(); });
   document.addEventListener("keydown", e => {
     if (player.classList.contains("open")) {
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
     if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; render(); q.blur(); }
+    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (location.hash === "#games") renderGames(); }
   });
 
-  load().then(showPage);
+  route();
 </script>
 </body>
 </html>
