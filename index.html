@@ -54,10 +54,30 @@
   .btn {
     background: var(--white); color: var(--black); border: 0; border-radius: 999px;
     padding: 10px 20px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+    display: inline-block; text-decoration: none; line-height: 1.2;
   }
   .btn:hover { background: #d9d9d9; }
   .btn.ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px var(--g3); }
   .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--white); background: transparent; }
+
+  .nav { display: flex; gap: 6px; }
+  .nav a {
+    color: var(--g4); text-decoration: none; font-weight: 700; font-size: 15px;
+    padding: 9px 16px; border-radius: 999px;
+  }
+  .nav a:hover { color: var(--white); }
+  .nav a[aria-current="page"] { background: var(--white); color: var(--black); }
+
+  /* ---------- home ---------- */
+  .hero { padding: clamp(40px, 9vw, 120px) 0 clamp(36px, 6vw, 72px); }
+  .hero h1 {
+    font-weight: 900; font-stretch: 125%; line-height: .82; letter-spacing: -0.04em;
+    font-size: clamp(88px, 21vw, 300px);
+  }
+  .hero p { margin-top: 22px; max-width: 34ch; color: var(--g4); font-size: clamp(17px, 1.6vw, 20px); }
+  .hero p b { color: var(--white); font-weight: 700; }
+  .hero .btn { margin-top: 28px; padding: 14px 28px; font-size: 16px; }
+  .page[hidden] { display: none; }
 
   /* ---------- sections ---------- */
   main { padding: 36px clamp(16px, 4vw, 48px) 80px; }
@@ -70,7 +90,7 @@
     display: grid; gap: 14px;
     grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   }
-  .recent .shelf { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 156px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
+  .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 156px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; }
 
   /* ---------- covers ---------- */
   .cover {
@@ -116,11 +136,12 @@
   .frame { flex: 1; width: 100%; border: 0; background: var(--black); }
 
   @media (max-width: 720px) {
-    .top { grid-template-columns: auto 1fr; gap: 14px; }
-    .top .btn { display: none; }
+    .top { grid-template-columns: auto 1fr; gap: 12px 14px; }
+    .top .search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+    .nav { justify-self: end; }
     .search kbd { display: none; }
     .shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-    .recent .shelf { grid-auto-columns: 120px; }
+    .row { grid-auto-columns: 120px; }
     .pbar { grid-template-columns: auto 1fr auto; }
     .pbar .restart { display: none; }
   }
@@ -134,24 +155,40 @@
     <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
     <kbd>/</kbd>
   </label>
-  <button class="btn" id="random">Random game</button>
+  <nav class="nav">
+    <a href="#" id="navHome">Home</a>
+    <a href="#games" id="navGames">Games</a>
+  </nav>
 </div>
 
 <main>
-  <section class="recent" id="recent" hidden>
-    <div class="head"><h2>Keep playing</h2></div>
-    <div class="shelf" id="recentShelf"></div>
-  </section>
+  <div class="page" id="home">
+    <div class="hero">
+      <h1>G4M3</h1>
+      <p><b id="heroCount">All your games</b>, one click away. No downloads, nothing to install.</p>
+      <a class="btn" href="#games">Browse games</a>
+    </div>
+    <section id="recent" hidden>
+      <div class="head"><h2>Recently played</h2></div>
+      <div class="shelf row" id="recentShelf"></div>
+    </section>
+    <section>
+      <div class="head"><h2>Try something new</h2></div>
+      <div class="shelf row" id="pickShelf"></div>
+    </section>
+  </div>
 
-  <section>
-    <div class="head"><h2 id="allTitle">All games</h2><span id="count"></span></div>
-    <div class="shelf" id="shelf"></div>
-  </section>
+  <div class="page" id="gamesPage" hidden>
+    <section>
+      <div class="head"><h2 id="allTitle">All games</h2><span id="count"></span></div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+  </div>
 </main>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="pbar">
-    <div><button class="btn ghost" onclick="closeGame()">Back to games</button></div>
+    <div><button class="btn ghost" onclick="closeGame()">Back</button></div>
     <h1 id="ptitle"></h1>
     <div class="right">
       <button class="btn ghost restart" onclick="restartGame()">Restart</button>
@@ -171,15 +208,16 @@
   // in lowercase with letters and numbers only (no spaces, no .html, no
   // "cl" at the start). Files not listed here get a best-guess name.
   //
-  // PICTURES (optional): games/thumbs/<file name without .html>.png
-  // for single files, or games/<folder>/thumb.png for folders.
+  // PICTURES (optional): put them in the thumbnails folder, named like
+  // the game file without .html. Example: thumbnails/Cuphead.png for
+  // games/Cuphead.html. Works with .png, .jpg, .jpeg or .webp.
   // ------------------------------------------------------------------
   const NAMES = {
     "1v1lol": "1v1.LOL",
     "amongus": "Among Us",
     "backrooms": "Backrooms",
     "badparenting": "Bad Parenting",
-    "baldisbasicsremaster": "Baldi's Basics Remastered",
+    "baldisbasicsremaster": "Baldi's Basics",
     "bankrobbery": "Bank Robbery",
     "bankrobbery2": "Bank Robbery 2",
     "baseballbros": "Baseball Bros",
@@ -223,8 +261,8 @@
     "schoolboyrunaway": "Schoolboy Runaway",
     "slenderman": "Slenderman",
     "stickmanhook": "Stickman Hook",
-    "subwaysurferssanfrancisco": "Subway Surfers: San Francisco",
-    "survivalracev2": "Survival Race V2",
+    "subwaysurferssanfrancisco": "Subway Surfers",
+    "survivalracev2": "Survival Race",
     "ultrakill": "ULTRAKILL",
   };
 
@@ -312,7 +350,10 @@
   // ---------- games ----------
   let games = [];
   const path = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/index.html` : `${DIR}/${encodeURIComponent(g.id)}`;
-  const thumb = g => g.dir ? `${DIR}/${encodeURIComponent(g.id)}/thumb.png` : `${DIR}/thumbs/${encodeURIComponent(g.id.replace(/\.html?$/i, ""))}.png`;
+  const THUMBS = "thumbnails";
+  const thumbBase = g => `${THUMBS}/${encodeURIComponent(g.id.replace(/\.html?$/i, ""))}`;
+  const THUMB_EXT = [".png", ".jpg", ".jpeg", ".webp"];
+  const thumbFound = {};
 
   async function load() {
     const items = FILES.map(f => ({ id: f, dir: false }));
@@ -359,18 +400,53 @@
     name.className = "name";
     name.textContent = g.name;
     name.style.fontSize = fontSize(g.name) + "cqw";
-    const img = new Image();
-    img.alt = "";
-    img.onload = () => { b.classList.add("has-img"); b.prepend(img); };
-    img.src = thumb(g);
+    if (thumbFound[g.id] !== null) {
+      const img = new Image();
+      img.alt = "";
+      let i = 0;
+      img.onload = () => { thumbFound[g.id] = img.src; b.classList.add("has-img"); b.prepend(img); };
+      img.onerror = () => {
+        i++;
+        if (i < THUMB_EXT.length) img.src = thumbBase(g) + THUMB_EXT[i];
+        else thumbFound[g.id] = null;
+      };
+      img.src = thumbFound[g.id] || thumbBase(g) + THUMB_EXT[0];
+    }
     b.append(art, name);
     b.onclick = () => openGame(g);
     return b;
   }
 
-  // ---------- render ----------
+  // ---------- pages ----------
   const q = document.getElementById("q");
-  function render() {
+  const RECENT_MAX = 7;
+  let picks = null;
+
+  function showPage() {
+    const onGames = location.hash === "#games";
+    document.getElementById("home").hidden = onGames;
+    document.getElementById("gamesPage").hidden = !onGames;
+    document.getElementById("navHome").toggleAttribute("aria-current", !onGames);
+    document.getElementById("navGames").toggleAttribute("aria-current", onGames);
+    if (onGames) document.getElementById("navGames").setAttribute("aria-current", "page");
+    else document.getElementById("navHome").setAttribute("aria-current", "page");
+    render();
+  }
+
+  function renderHome() {
+    const recent = store.get("g4m3_recent", []).map(id => games.find(g => g.id === id)).filter(Boolean).slice(0, RECENT_MAX);
+    document.getElementById("recent").hidden = recent.length === 0;
+    document.getElementById("recentShelf").replaceChildren(...recent.map(cover));
+    if (!picks) {
+      const pool = games.filter(g => !recent.includes(g));
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      picks = pool.slice(0, 10);
+    }
+    document.getElementById("pickShelf").replaceChildren(...picks.map(cover));
+    document.getElementById("heroCount").textContent = games.length ? `${games.length} games` : "All your games";
+  }
+
+  function renderGames() {
     const term = q.value.trim().toLowerCase();
     const list = term ? games.filter(g => g.name.toLowerCase().includes(term) || g.id.toLowerCase().includes(term)) : games;
     const shelf = document.getElementById("shelf");
@@ -385,12 +461,10 @@
       p.textContent = `Nothing matches "${q.value.trim()}". Try a shorter search.`;
       shelf.replaceChildren(p);
     }
+  }
 
-    const recentIds = store.get("g4m3_recent", []);
-    const recent = recentIds.map(id => games.find(g => g.id === id)).filter(Boolean);
-    const sec = document.getElementById("recent");
-    sec.hidden = !!term || recent.length === 0;
-    document.getElementById("recentShelf").replaceChildren(...recent.map(cover));
+  function render() {
+    if (location.hash === "#games") renderGames(); else renderHome();
   }
 
   // ---------- player ----------
@@ -405,25 +479,23 @@
     document.body.style.overflow = "hidden";
     const r = store.get("g4m3_recent", []).filter(id => id !== g.id);
     r.unshift(g.id);
-    store.set("g4m3_recent", r.slice(0, 12));
-    history.replaceState(null, "", "#" + encodeURIComponent(g.id));
+    store.set("g4m3_recent", r.slice(0, RECENT_MAX));
     frame.focus();
   }
   function closeGame() {
     frame.src = "about:blank";
     player.classList.remove("open");
     document.body.style.overflow = "";
-    history.replaceState(null, "", location.pathname + location.search);
     current = null;
     render();
   }
   function restartGame() { if (current) frame.src = path(current); }
   function fullscreen() { (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame); }
 
-  document.getElementById("random").onclick = () => {
-    if (games.length) openGame(games[Math.floor(Math.random() * games.length)]);
-  };
-  q.addEventListener("input", render);
+  q.addEventListener("input", () => {
+    if (location.hash !== "#games") location.hash = "games"; else render();
+  });
+  window.addEventListener("hashchange", () => { showPage(); window.scrollTo(0, 0); });
   document.addEventListener("keydown", e => {
     if (player.classList.contains("open")) {
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
@@ -433,11 +505,7 @@
     if (e.key === "Escape" && document.activeElement === q) { q.value = ""; render(); q.blur(); }
   });
 
-  load().then(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const g = id && games.find(x => x.id === id);
-    if (g) openGame(g);
-  });
+  load().then(showPage);
 </script>
 </body>
 </html>
