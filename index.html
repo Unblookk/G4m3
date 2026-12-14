@@ -682,6 +682,112 @@
     .yt-chhead h1 { font-size: 24px; }
   }
 
+  /* ---------- games page ---------- */
+  .gx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 40px 0 0; flex-wrap: wrap; }
+  .gx-title { font-weight: 900; font-stretch: 110%; font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -0.02em; }
+  .gx-sub { color: var(--g4); font-size: 15px; margin-top: 8px; }
+  .gx-tools { position: sticky; top: 69px; z-index: 6; background: rgba(0,0,0,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); margin: 20px calc(-1 * var(--pad)) 0; padding: 14px var(--pad); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--g2); }
+  .gx-search { position: relative; flex: 1 1 320px; max-width: 520px; }
+  .gx-search input { width: 100%; height: 46px; border-radius: 999px; border: 1px solid var(--g3); background: var(--g1); color: var(--white); padding: 0 44px 0 46px; font: 500 16px var(--font); }
+  .gx-search input:focus { outline: none; border-color: var(--white); }
+  .gx-search input::-webkit-search-cancel-button { display: none; }
+  .gx-search > svg { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--g4); pointer-events: none; }
+  .gx-search .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--g2); color: var(--white); cursor: pointer; font: 700 14px var(--font); }
+  .gx-search .clear:hover { background: var(--g3); }
+  .gx-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gx-chips button { height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--g1); color: var(--g5); font: 700 14px var(--font); cursor: pointer; white-space: nowrap; }
+  .gx-chips button:hover { background: var(--g2); color: var(--white); }
+  .gx-chips button[aria-pressed="true"] { background: var(--white); color: var(--black); }
+  .gx-chips button span { opacity: .6; margin-left: 6px; font-weight: 600; }
+  .gx-right { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+  .gx-sort { height: 38px; border-radius: 999px; border: 1px solid var(--g3); background: var(--g1); color: var(--white); padding: 0 14px; font: 600 14px var(--font); cursor: pointer; }
+  .gx-sort:focus { outline: none; border-color: var(--white); }
+  .gx-view { display: flex; background: var(--g1); border-radius: 999px; padding: 3px; }
+  .gx-view button { width: 34px; height: 32px; border-radius: 999px; border: 0; background: none; color: var(--g4); cursor: pointer; display: grid; place-items: center; }
+  .gx-view button[aria-pressed="true"] { background: var(--g3); color: var(--white); }
+  .gx-view svg { width: 18px; height: 18px; }
+  #gamesPage .shelf { margin-top: 26px; }
+
+  .tw { position: relative; }
+  .fav { position: absolute; top: 8px; right: 8px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.62); color: var(--white); cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .15s, transform .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .fav svg { width: 17px; height: 17px; }
+  .tw:hover .fav, .fav:focus-visible, .fav.on { opacity: 1; }
+  .fav:hover { transform: scale(1.08); background: rgba(0,0,0,.85); }
+  .fav.on { background: var(--white); color: var(--black); }
+  .tw .played { position: absolute; left: 8px; top: 8px; z-index: 2; font: 700 11px var(--font); padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.62); color: var(--g5); pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+  .gl-list { display: grid; gap: 4px; }
+  .gl-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 12px; }
+  .gl-row:hover { background: var(--g1); }
+  .gl-row .thumb { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; position: relative; background: var(--g1); container-type: inline-size; cursor: pointer; border: 0; padding: 0; }
+  .gl-row .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gl-row .thumb .fallback { font-size: 22cqw; padding: 4px; }
+  .gl-row .nm { background: none; border: 0; padding: 0; color: var(--white); font: 700 16px var(--font); cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%; }
+  .gl-row .nm:hover { text-decoration: underline; }
+  .gl-row .mt { color: var(--g4); font-size: 13px; margin-top: 2px; }
+  .gl-row .fav { position: static; opacity: 1; background: none; color: var(--g4); }
+  .gl-row .fav.on { background: none; color: var(--white); }
+  .gl-row .btn { padding: 8px 16px; font-size: 14px; }
+
+  /* header search suggestions */
+  .search { position: relative; }
+  .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: #111; border: 1px solid var(--g3); border-radius: 16px; padding: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.6); z-index: 40; }
+  .sugg button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--g5); cursor: pointer; text-align: left; font: 600 14px var(--font); }
+  .sugg button[aria-selected="true"], .sugg button:hover { background: var(--g2); color: var(--white); }
+  .sugg .s-th { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; position: relative; background: var(--g1); flex-shrink: 0; container-type: inline-size; }
+  .sugg .s-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sugg .s-th .fallback { font-size: 26cqw; padding: 3px; }
+  .sugg .all { justify-content: center; color: var(--g4); font-size: 13px; padding: 10px; }
+  .sugg mark { background: none; color: var(--white); font-weight: 800; }
+  .sugg .none { color: var(--g4); font-size: 14px; padding: 12px; }
+
+  /* home stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .stat { background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 16px 18px; }
+  .stat b { display: block; font-weight: 900; font-stretch: 110%; font-size: 30px; line-height: 1; }
+  .stat span { display: block; color: var(--g4); font-size: 13px; margin-top: 8px; }
+
+  /* settings */
+  .st-wrap { max-width: 760px; padding-top: 40px; }
+  .st-card { background: var(--g1); border: 1px solid var(--g2); border-radius: 16px; padding: 6px 20px; margin-top: 18px; }
+  .st-card h2 { font-size: 13px; font-weight: 700; color: var(--g4); padding: 14px 0 4px; }
+  .st-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--g2); }
+  .st-card h2 + .st-row { border-top: 0; }
+  .st-row b { display: block; font-size: 15px; }
+  .st-row span { display: block; color: var(--g4); font-size: 13px; margin-top: 3px; line-height: 1.45; }
+  .st-row .btn { padding: 9px 16px; font-size: 14px; flex-shrink: 0; }
+  .btn.danger { background: transparent; color: #ff8a8a; box-shadow: inset 0 0 0 1.5px rgba(255,138,138,.45); }
+  .btn.danger:hover { box-shadow: inset 0 0 0 1.5px #ff8a8a; background: rgba(255,138,138,.08); }
+  .switch { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
+  .switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; z-index: 1; }
+  .switch i { position: absolute; inset: 0; border-radius: 999px; background: var(--g3); transition: background .2s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); transition: transform .2s; }
+  .switch input:checked + i { background: var(--white); }
+  .switch input:checked + i::after { transform: translateX(18px); background: var(--black); }
+  .switch input:focus-visible + i { outline: 2px solid var(--white); outline-offset: 3px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; padding: 14px 0; font-size: 14px; color: var(--g5); align-items: center; }
+  .keys kbd { font: 700 12px var(--font); color: var(--white); background: var(--g2); border: 1px solid var(--g3); border-bottom-width: 2px; border-radius: 6px; padding: 3px 8px; justify-self: start; white-space: nowrap; }
+  .nav .gear { width: 38px; padding: 0; display: grid; place-items: center; }
+  .nav .gear svg { width: 19px; height: 19px; }
+
+  /* site toasts + back to top */
+  .g-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 95; background: var(--white); color: var(--black); font-weight: 700; font-size: 14px; padding: 11px 20px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: toastIn .2s ease; }
+  body.mu-bar-on .g-toast { bottom: 110px; }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .totop { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--g3); background: rgba(18,18,18,.9); color: var(--white); cursor: pointer; display: grid; place-items: center; }
+  .totop:hover { background: var(--white); color: var(--black); }
+  .totop svg { width: 20px; height: 20px; }
+  body.mu-bar-on .totop { bottom: 100px; }
+
+  @media (max-width: 720px) {
+    .gx-tools { position: static; background: none; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 12px; }
+    .gx-right { margin-left: 0; width: 100%; justify-content: space-between; }
+    .gl-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .gl-row .btn { display: none; }
+    .fav { opacity: 1; width: 30px; height: 30px; }
+    .totop { display: none; }
+  }
+
   @media (max-width: 900px) {
     .feature { grid-template-columns: 1fr; }
     .feature .shot { aspect-ratio: 16 / 9; margin-bottom: 0; }
@@ -716,6 +822,7 @@
     <button type="button" id="navMu">Music</button>
     <button type="button" id="navVd">YouTube</button>
     <button type="button" id="navBx">Browser</button>
+    <button type="button" id="navSet" class="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   </nav>
 </header>
 
@@ -733,8 +840,18 @@
     </section>
 
     <section id="favSec" hidden>
-      <div class="head"><h2>Favorites</h2></div>
+      <div class="head"><h2>Favorites</h2><button type="button" class="link" id="seeFavs">See all</button></div>
       <div class="shelf row" id="favShelf"></div>
+    </section>
+
+    <section id="mostSec" hidden>
+      <div class="head"><h2>Your most played</h2></div>
+      <div class="shelf row" id="mostShelf"></div>
+    </section>
+
+    <section id="statSec" hidden>
+      <div class="head"><h2>Your stats</h2></div>
+      <div class="stats" id="statBox"></div>
     </section>
 
     <section>
@@ -745,11 +862,27 @@
 
   <!-- ALL GAMES -->
   <div id="gamesPage" hidden>
-    <section>
-      <div class="head"><h2 id="allTitle">All games</h2><span class="meta" id="count"></span></div>
-      <div class="shelf" id="shelf"></div>
-    </section>
+    <div class="gx-head"><div><h1 class="gx-title">Games</h1><div class="gx-sub" id="count"></div></div></div>
+    <div class="gx-tools">
+      <label class="gx-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="gq" type="search" autocomplete="off" aria-label="Search games">
+        <button type="button" class="clear" id="gqClear" aria-label="Clear search" hidden>×</button>
+      </label>
+      <div class="gx-chips" id="gxFilters" role="group" aria-label="Show"></div>
+      <div class="gx-right">
+        <select class="gx-sort" id="gxSort" aria-label="Sort games"></select>
+        <div class="gx-view" id="gxView" role="group" aria-label="Layout">
+          <button type="button" data-v="grid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor"/></svg></button>
+          <button type="button" data-v="list" aria-label="List" title="List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="shelf" id="shelf"></div>
   </div>
+
+  <!-- SETTINGS -->
+  <div id="setPage" hidden></div>
 
   <!-- GAME PAGE -->
   <div id="gamePage" hidden></div>
@@ -845,7 +978,8 @@
   </div>
 </main>
 
-<footer>Press <b>/</b> to search. In a game, press <b>Esc</b> once to leave full screen and again to go back.</footer>
+<footer>Press <b>/</b> to search games. In a game, press <b>Esc</b> once to leave full screen and again to go back. <button type="button" class="link" id="footSet" style="background:none;border:0;color:var(--g5);cursor:pointer;font:inherit;text-decoration:underline;margin-left:6px">Settings and shortcuts</button></footer>
+<button type="button" class="totop" id="totop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="pbar">
@@ -1092,11 +1226,68 @@
   }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+  // ---------- favorites, toasts, search helpers ----------
+  const HEART = '<path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.5 5c2 0 3.3 1.1 4 2.3h3C14.2 6.1 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+  const HEART_ON = '<path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.5 5c2 0 3.3 1.1 4 2.3h3C14.2 6.1 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z" fill="currentColor"/>';
+  const svgOf = p => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = p; return s; };
+  const isFav = file => favs().includes(file);
+  function toggleFav(file) {
+    let f = favs();
+    const on = !f.includes(file);
+    f = on ? [file, ...f] : f.filter(x => x !== file);
+    store.set("g4m3_favs", f);
+    const g = byFile[file];
+    notify(on ? `Added ${g ? g.name : "game"} to Favorites` : `Removed from Favorites`);
+    document.querySelectorAll(`.fav[data-file="${CSS.escape(file)}"]`).forEach(b => drawFav(b, on));
+    return on;
+  }
+  function drawFav(b, on) {
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", (on ? "Remove " : "Add ") + (byFile[b.dataset.file] ? byFile[b.dataset.file].name : "game") + (on ? " from Favorites" : " to Favorites"));
+    b.replaceChildren(svgOf(on ? HEART_ON : HEART));
+  }
+  function favButton(g) {
+    const b = el("button", { type: "button", class: "fav", "data-file": g.file, title: "Favorite" });
+    drawFav(b, isFav(g.file));
+    b.onclick = ev => { ev.stopPropagation(); toggleFav(g.file); if (view.page === "games" && gxState.filter === "fav") renderGames(); if (view.page === "home") renderHome(); };
+    return b;
+  }
+  let notifyT = null;
+  function notify(msg) {
+    document.querySelectorAll(".g-toast").forEach(n => n.remove());
+    const n = el("div", { class: "g-toast", role: "status", text: msg });
+    document.body.append(n);
+    clearTimeout(notifyT); notifyT = setTimeout(() => n.remove(), 2000);
+  }
+  // matching that forgives spacing, punctuation and initials (so "fnaf" finds Five Nights at Freddy's)
+  const fold = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const initials = name => fold(name).split(" ").map(w => /^\d+$/.test(w) ? w : w[0]).join("");
+  function matchScore(g, term) {
+    const t = fold(term); if (!t) return 1;
+    const n = fold(g.name), compact = n.replace(/ /g, ""), tc = t.replace(/ /g, "");
+    if (n === t) return 100;
+    if (n.startsWith(t)) return 80;
+    if (n.split(" ").some(w => w.startsWith(t))) return 60;
+    if (compact.includes(tc)) return 50;
+    if (initials(g.name).startsWith(tc) || fold(g.file).replace(/ /g, "").includes(tc)) return 40;
+    if (t.split(" ").every(w => n.includes(w))) return 30;
+    return 0;
+  }
+  function searchGames(term) {
+    if (!fold(term)) return games.slice();
+    return games.map(g => ({ g, s: matchScore(g, term) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s || a.g.name.localeCompare(b.g.name)).map(x => x.g);
+  }
+
   // ---------- tiles ----------
   function tile(g) {
-    return el("button", { type: "button", class: "tile", title: g.name, onclick: () => go({ page: "game", file: g.file }) },
-      picture(g, "art"),
-      el("div", { class: "cap", text: g.name }));
+    const st = stats()[g.file];
+    return el("div", { class: "tw" },
+      el("button", { type: "button", class: "tile", title: g.name, onclick: () => go({ page: "game", file: g.file }) },
+        picture(g, "art"),
+        el("div", { class: "cap", text: g.name })),
+      favButton(g),
+      st && st.plays && settings().played ? el("span", { class: "played", text: "Played" }) : null);
   }
 
   // ---------- home ----------
@@ -1148,6 +1339,19 @@
     document.getElementById("favSec").hidden = !fav.length;
     document.getElementById("favShelf").replaceChildren(...fav.map(tile));
 
+    const st = stats();
+    const most = games.filter(g => st[g.file] && st[g.file].secs > 30).sort((a, b) => st[b.file].secs - st[a.file].secs).slice(0, 12);
+    document.getElementById("mostSec").hidden = most.length < 3;
+    document.getElementById("mostShelf").replaceChildren(...most.map(tile));
+    const played = Object.values(st).filter(x => x.plays);
+    const totalSecs = played.reduce((a, x) => a + (x.secs || 0), 0), totalPlays = played.reduce((a, x) => a + (x.plays || 0), 0);
+    document.getElementById("statSec").hidden = !played.length;
+    document.getElementById("statBox").replaceChildren(
+      el("div", { class: "stat" }, el("b", { text: totalSecs < 60 ? "< 1 min" : totalSecs < 3600 ? Math.round(totalSecs / 60) + " min" : Math.floor(totalSecs / 3600) + "h " + Math.round((totalSecs % 3600) / 60) + "m" }), el("span", { text: "Total time played" })),
+      el("div", { class: "stat" }, el("b", { text: String(played.length) }), el("span", { text: `of ${games.length} games played` })),
+      el("div", { class: "stat" }, el("b", { text: String(totalPlays) }), el("span", { text: "Play sessions" })),
+      el("div", { class: "stat" }, el("b", { text: String(favs().length) }), el("span", { text: "Favorites" })));
+
     if (!featuredList) {
       const pool = shuffle(games.filter(g => g.img));
       featuredList = pool.slice(0, 5);
@@ -1160,17 +1364,190 @@
 
   // ---------- all games ----------
   const q = document.getElementById("q");
+  const gxState = Object.assign({ filter: "all", sort: "az", view: "grid" }, store.get("g4m3_gx", {}));
+  const saveGx = () => store.set("g4m3_gx", { filter: gxState.filter, sort: gxState.sort, view: gxState.view });
+  const SORTS = [["az", "Name (A to Z)"], ["za", "Name (Z to A)"], ["recent", "Recently played"], ["plays", "Most played"], ["time", "Most time played"]];
+  let gxBuilt = false;
+  function buildGamesTools() {
+    if (gxBuilt) return; gxBuilt = true;
+    const gq = document.getElementById("gq");
+    gq.placeholder = `Search ${games.length} games`;
+    gq.addEventListener("input", () => { document.getElementById("gqClear").hidden = !gq.value; renderGames(); });
+    gq.addEventListener("keydown", e => {
+      if (e.key === "Enter") { const first = searchGames(gq.value).find(passFilter); if (first) go({ page: "game", file: first.file }); }
+      if (e.key === "Escape") { gq.value = ""; document.getElementById("gqClear").hidden = true; renderGames(); }
+    });
+    document.getElementById("gqClear").onclick = () => { gq.value = ""; document.getElementById("gqClear").hidden = true; renderGames(); gq.focus(); };
+    const sort = document.getElementById("gxSort");
+    sort.replaceChildren(...SORTS.map(([v, t]) => el("option", { value: v, text: t })));
+    sort.value = gxState.sort;
+    sort.onchange = () => { gxState.sort = sort.value; saveGx(); renderGames(); };
+    document.querySelectorAll("#gxView button").forEach(b => b.onclick = () => { gxState.view = b.dataset.v; saveGx(); renderGames(); });
+  }
+  function passFilter(g) {
+    const s = stats()[g.file];
+    if (gxState.filter === "fav") return isFav(g.file);
+    if (gxState.filter === "played") return !!(s && s.plays);
+    if (gxState.filter === "new") return !(s && s.plays);
+    return true;
+  }
+  function sortGames(list, term) {
+    const st = stats();
+    const by = {
+      az: (a, b) => a.name.replace(/^the /i, "").localeCompare(b.name.replace(/^the /i, ""), undefined, { numeric: true }),
+      za: (a, b) => b.name.replace(/^the /i, "").localeCompare(a.name.replace(/^the /i, ""), undefined, { numeric: true }),
+      recent: (a, b) => ((st[b.file] || {}).last || 0) - ((st[a.file] || {}).last || 0),
+      plays: (a, b) => ((st[b.file] || {}).plays || 0) - ((st[a.file] || {}).plays || 0),
+      time: (a, b) => ((st[b.file] || {}).secs || 0) - ((st[a.file] || {}).secs || 0)
+    };
+    if (term && gxState.sort === "az") return list;          // keep best matches first while searching
+    return list.slice().sort(by[gxState.sort] || by.az);
+  }
+  function listRow(g) {
+    const s = stats()[g.file] || {};
+    const open = () => go({ page: "game", file: g.file });
+    const thumb = picture(g, "thumb"); thumb.setAttribute("role", "button"); thumb.tabIndex = -1; thumb.onclick = open;
+    return el("div", { class: "gl-row" }, thumb,
+      el("div", { style: "min-width:0" }, el("button", { type: "button", class: "nm", text: g.name, onclick: open }),
+        el("div", { class: "mt", text: s.plays ? `Played ${s.plays} ${s.plays === 1 ? "time" : "times"} · ${s.secs >= 60 ? fmtTime(s.secs) : "under a minute"} · ${fmtAgo(s.last)}` : "Not played yet" })),
+      favButton(g),
+      el("button", { type: "button", class: "btn", onclick: () => play(g) }, playIcon(), "Play"));
+  }
   function renderGames() {
-    const term = q.value.trim().toLowerCase();
-    const list = term ? games.filter(g => g.name.toLowerCase().includes(term) || g.file.toLowerCase().includes(term)) : games;
+    buildGamesTools();
+    const gq = document.getElementById("gq");
+    const term = gq.value.trim();
+    const st = stats();
+    const counts = { all: games.length, fav: games.filter(g => isFav(g.file)).length, played: games.filter(g => st[g.file] && st[g.file].plays).length };
+    counts.new = games.length - counts.played;
+    document.getElementById("gxFilters").replaceChildren(...[["all", "All"], ["fav", "Favorites"], ["played", "Played"], ["new", "Not played yet"]].map(([k, t]) =>
+      el("button", { type: "button", "aria-pressed": String(gxState.filter === k), onclick: () => { gxState.filter = k; saveGx(); renderGames(); } }, t, el("span", { text: String(counts[k]) }))));
+    document.querySelectorAll("#gxView button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === gxState.view)));
+    const list = sortGames(searchGames(term).filter(passFilter), term);
     const shelf = document.getElementById("shelf");
-    document.getElementById("allTitle").textContent = term ? "Results" : "All games";
-    document.getElementById("count").textContent = list.length + (list.length === 1 ? " game" : " games");
+    document.getElementById("count").textContent = term ? `${list.length} ${list.length === 1 ? "match" : "matches"} for "${term}"` : `${list.length} ${list.length === 1 ? "game" : "games"}`;
+    shelf.className = gxState.view === "list" ? "gl-list" : "shelf";
     if (!list.length) {
-      shelf.replaceChildren(el("p", { class: "empty", text: `Nothing matches "${q.value.trim()}". Try a shorter search.` }));
+      const msg = gxState.filter === "fav" && !term ? "No favorites yet. Tap the heart on any game to save it here."
+        : gxState.filter === "played" && !term ? "Games you play show up here."
+        : `Nothing matches "${term}". Try fewer letters, or check the filters above.`;
+      shelf.replaceChildren(el("p", { class: "empty", text: msg }));
       return;
     }
-    shelf.replaceChildren(...list.map(tile));
+    shelf.replaceChildren(...list.map(g => gxState.view === "list" ? listRow(g) : tile(g, true)));
+  }
+
+  // header search: live suggestions
+  const sugg = el("div", { class: "sugg", role: "listbox", hidden: "" });
+  q.parentNode.append(sugg);
+  q.setAttribute("role", "combobox"); q.setAttribute("aria-expanded", "false"); q.setAttribute("aria-autocomplete", "list");
+  let suggIdx = -1, suggList = [];
+  function highlight(name, term) {
+    const i = name.toLowerCase().indexOf(term.toLowerCase());
+    if (!term || i < 0) return [name];
+    return [name.slice(0, i), el("mark", { text: name.slice(i, i + term.length) }), name.slice(i + term.length)];
+  }
+  function showSugg() {
+    const term = q.value.trim();
+    if (!term) { hideSugg(); return; }
+    suggList = searchGames(term).slice(0, 6); suggIdx = -1;
+    const items = suggList.map((g, i) => {
+      const th = picture(g, "s-th");
+      const b = el("button", { type: "button", role: "option", "aria-selected": "false", onmousedown: e => e.preventDefault(), onclick: () => pickSugg(i) }, th, el("span", {}, ...highlight(g.name, term)));
+      return b;
+    });
+    sugg.replaceChildren(...(items.length ? items : [el("div", { class: "none", text: `No games match "${term}".` })]),
+      el("button", { type: "button", class: "all", onmousedown: e => e.preventDefault(), onclick: seeAll, text: `See all results for "${term}"` }));
+    sugg.hidden = false; q.setAttribute("aria-expanded", "true");
+  }
+  function hideSugg() { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); suggIdx = -1; }
+  function pickSugg(i) { const g = suggList[i]; if (!g) return; hideSugg(); q.value = ""; q.blur(); go({ page: "game", file: g.file }); }
+  function seeAll() { const t = q.value.trim(); hideSugg(); q.value = ""; q.blur(); document.getElementById("gq").value = t; document.getElementById("gqClear").hidden = !t; gxState.filter = "all"; if (view.page !== "games") go({ page: "games" }); else renderGames(); }
+  q.addEventListener("input", showSugg);
+  q.addEventListener("focus", showSugg);
+  q.addEventListener("blur", () => setTimeout(hideSugg, 120));
+  q.addEventListener("keydown", e => {
+    const opts = [...sugg.querySelectorAll('button[role="option"]')];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!opts.length) return;
+      e.preventDefault();
+      suggIdx = (suggIdx + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+      opts.forEach((o, i) => o.setAttribute("aria-selected", String(i === suggIdx)));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (suggIdx >= 0) pickSugg(suggIdx); else seeAll();
+    }
+  });
+
+  // ---------- settings ----------
+  const settings = () => Object.assign({ fullscreen: true, played: true }, store.get("g4m3_settings", {}));
+  function setSetting(k, v) { const s = settings(); s[k] = v; store.set("g4m3_settings", s); }
+  function storageSize() {
+    let n = 0;
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("g4m3_")) n += (localStorage.getItem(k) || "").length * 2; } catch (e) {}
+    return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB";
+  }
+  function renderSettings() {
+    const page = document.getElementById("setPage");
+    const sw = (key, label, hint) => {
+      const input = el("input", { type: "checkbox", "aria-label": label });
+      input.checked = !!settings()[key];
+      input.onchange = () => { setSetting(key, input.checked); notify("Saved"); };
+      return el("div", { class: "st-row" }, el("div", {}, el("b", { text: label }), el("span", { text: hint })), el("label", { class: "switch" }, input, el("i")));
+    };
+    const action = (label, hint, btnText, fn, danger) => el("div", { class: "st-row" }, el("div", {}, el("b", { text: label }), el("span", { text: hint })),
+      el("button", { type: "button", class: "btn " + (danger ? "danger" : "ghost"), text: btnText, onclick: fn }));
+    const clearKeys = (keys, what) => { if (!confirm(`Delete ${what}? This can't be undone.`)) return; keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); notify(`Deleted ${what}`); renderSettings(); };
+    const count = (k, f) => { const v = store.get(k, null); return v ? f(v) : 0; };
+    const nFav = favs().length, nPlayed = Object.keys(stats()).length;
+    const nChats = count("g4m3_chats", v => v.length), nLiked = count("g4m3_mu_liked", v => v.length), nPl = count("g4m3_mu_pl", v => v.length), nHist = count("g4m3_vd_hist", v => v.length);
+    const fileIn = el("input", { type: "file", accept: "application/json,.json", hidden: "" });
+    fileIn.onchange = async () => {
+      const f = fileIn.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data || data.app !== "G4M3" || typeof data.items !== "object") throw new Error("not a G4M3 backup");
+        if (!confirm("Restore this backup? It replaces your current favorites, history, music and chats.")) return;
+        Object.entries(data.items).forEach(([k, v]) => { if (k.startsWith("g4m3_")) localStorage.setItem(k, v); });
+        notify("Backup restored"); setTimeout(() => location.reload(), 600);
+      } catch (e) { notify("That file isn't a G4M3 backup."); }
+      fileIn.value = "";
+    };
+    page.replaceChildren(el("div", { class: "st-wrap" },
+      el("h1", { class: "gx-title", text: "Settings" }),
+      el("div", { class: "gx-sub", text: "Everything here is saved in this browser only." }),
+      el("div", { class: "st-card" }, el("h2", { text: "Games" }),
+        sw("fullscreen", "Open games in full screen", "Pressing Play fills your whole screen. Turn off to play inside the page."),
+        sw("played", "Show \"Played\" labels", "Marks games you've already played on the game covers.")),
+      el("div", { class: "st-card" }, el("h2", { text: "Your data" }),
+        action("Download a backup", `Favorites, play history, music, playlists, AI chats and watch history (${storageSize()}).`, "Download", () => {
+          const items = {};
+          try { Object.keys(localStorage).filter(k => k.startsWith("g4m3_") && !k.startsWith("g4m3_vd:")).forEach(k => items[k] = localStorage.getItem(k)); } catch (e) {}
+          const blob = new Blob([JSON.stringify({ app: "G4M3", saved: new Date().toISOString(), items }, null, 1)], { type: "application/json" });
+          const a = el("a", { href: URL.createObjectURL(blob), download: "g4m3-backup-" + new Date().toISOString().slice(0, 10) + ".json" });
+          document.body.append(a); a.click(); a.remove(); notify("Backup downloaded");
+        }),
+        action("Restore a backup", "Load a backup file you downloaded before, on this or another computer.", "Choose file", () => fileIn.click()),
+        fileIn),
+      el("div", { class: "st-card" }, el("h2", { text: "Clear things" }),
+        action("Game history", `${nPlayed} ${nPlayed === 1 ? "game" : "games"} with play time and recently played.`, "Clear", () => clearKeys(["g4m3_stats", "g4m3_recent"], "your game history")),
+        action("Favorite games", `${nFav} ${nFav === 1 ? "favorite" : "favorites"}.`, "Clear", () => clearKeys(["g4m3_favs"], "your favorite games")),
+        action("AI chats", `${nChats} saved ${nChats === 1 ? "chat" : "chats"}.`, "Delete", () => clearKeys(["g4m3_chats"], "all AI chats")),
+        action("Music", `${nLiked} liked ${nLiked === 1 ? "song" : "songs"} and ${nPl} ${nPl === 1 ? "playlist" : "playlists"}.`, "Delete", () => clearKeys(["g4m3_mu_liked", "g4m3_mu_pl", "g4m3_mu_last"], "your liked songs and playlists")),
+        action("YouTube history", `${nHist} watched ${nHist === 1 ? "video" : "videos"}.`, "Clear", () => clearKeys(["g4m3_vd_hist"], "your YouTube history")),
+        action("Everything", "Resets G4M3 in this browser to how it was the first time.", "Reset all", () => {
+          if (!confirm("Delete everything G4M3 saved in this browser? This can't be undone.")) return;
+          try { Object.keys(localStorage).filter(k => k.startsWith("g4m3_")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+          notify("Everything was reset"); setTimeout(() => location.reload(), 600);
+        }, true)),
+      el("div", { class: "st-card" }, el("h2", { text: "Keyboard shortcuts" }),
+        el("div", { class: "keys" },
+          el("kbd", { text: "/" }), "Search games from anywhere",
+          el("kbd", { text: "Esc" }), "Leave full screen, then leave the game",
+          el("kbd", { text: "Space" }), "Play or pause music on the Music page",
+          el("kbd", { text: "↑  ↓" }), "Move between Shorts",
+          el("kbd", { text: "Ctrl + T / W / L" }), "New tab, close tab, address bar in the Browser",
+          el("kbd", { text: "Enter" }), "Send in the AI, Shift + Enter for a new line"))));
   }
 
   // ---------- game page ----------
@@ -1203,10 +1580,7 @@
 
     const favBtn = el("button", { class: "btn ghost", "aria-pressed": String(isFav) }, isFav ? "In favorites" : "Add to favorites");
     favBtn.onclick = () => {
-      let f = favs();
-      if (f.includes(g.file)) f = f.filter(x => x !== g.file); else f.unshift(g.file);
-      store.set("g4m3_favs", f);
-      const on = f.includes(g.file);
+      const on = toggleFav(g.file);
       favBtn.setAttribute("aria-pressed", String(on));
       favBtn.textContent = on ? "In favorites" : "Add to favorites";
     };
@@ -1285,7 +1659,7 @@
     frame.src = gameUrl(g);
     player.classList.add("open");
     document.body.style.overflow = "hidden";
-    goFullscreen();
+    if (settings().fullscreen) goFullscreen();
     frame.focus();
   }
   function closeGame() {
@@ -3571,6 +3945,7 @@
     document.getElementById("home").hidden = p !== "home";
     document.getElementById("gamesPage").hidden = p !== "games";
     document.getElementById("gamePage").hidden = p !== "game";
+    document.getElementById("setPage").hidden = p !== "settings";
     document.getElementById("aiPage").hidden = p !== "ai";
     document.getElementById("bxPage").hidden = p !== "browser";
     document.getElementById("muPage").hidden = p !== "music";
@@ -3581,7 +3956,7 @@
     if (p !== "music") Music.leave();
     document.body.classList.toggle("ai-mode", p === "ai");
     document.body.classList.toggle("bx-mode", p === "browser");
-    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage", music: "muPage", videos: "vdPage" }[p] || "home");
+    const shown = document.getElementById({ home: "home", games: "gamesPage", game: "gamePage", ai: "aiPage", browser: "bxPage", music: "muPage", videos: "vdPage", settings: "setPage" }[p] || "home");
     shown.classList.remove("enter"); void shown.offsetWidth; shown.classList.add("enter");
     const setNav = (id, on) => on ? document.getElementById(id).setAttribute("aria-current", "page") : document.getElementById(id).removeAttribute("aria-current");
     setNav("navHome", p === "home");
@@ -3590,6 +3965,7 @@
     setNav("navBx", p === "browser");
     setNav("navMu", p === "music");
     setNav("navVd", p === "videos");
+    setNav("navSet", p === "settings");
     document.title = "G4M3";
     if (p === "game") renderGame(view.file);
     else if (p === "games") renderGames();
@@ -3597,6 +3973,7 @@
     else if (p === "browser") Browser.open();
     else if (p === "music") Music.open();
     else if (p === "videos") Videos.open();
+    else if (p === "settings") renderSettings();
     else renderHome();
   }
   document.getElementById("logo").onclick = () => go({ page: "home" });
@@ -3606,17 +3983,25 @@
   document.getElementById("navBx").onclick = () => go({ page: "browser" });
   document.getElementById("navMu").onclick = () => go({ page: "music" });
   document.getElementById("navVd").onclick = () => go({ page: "videos" });
+  document.getElementById("navSet").onclick = () => go({ page: "settings" });
+  document.getElementById("footSet").onclick = () => go({ page: "settings" });
+  document.getElementById("seeFavs").onclick = () => { gxState.filter = "fav"; saveGx(); go({ page: "games" }); };
+  const totop = document.getElementById("totop");
+  window.addEventListener("scroll", () => { totop.hidden = window.scrollY < 900 || ["ai", "browser"].includes(view.page); }, { passive: true });
+  totop.onclick = () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   window.__g4m3go = v => { if (view.page !== v.page) go(v); };
   document.getElementById("seeAll").onclick = () => go({ page: "games" });
 
-  q.addEventListener("input", () => { if (view.page !== "games") go({ page: "games" }); else renderGames(); });
   document.addEventListener("keydown", e => {
     if (player.classList.contains("open")) {
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
-    if (e.key === "/" && !["ai", "browser", "music", "videos"].includes(view.page) && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (view.page === "games") renderGames(); }
+    if (e.key === "/" && !["ai", "browser", "music", "videos"].includes(view.page) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      if (view.page === "games") document.getElementById("gq").focus(); else q.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; hideSugg(); q.blur(); }
   });
 
   history.replaceState(view, "", location.pathname + location.search);
