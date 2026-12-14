@@ -41,7 +41,7 @@
     padding: 14px var(--pad);
     border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .logo { font-weight: 900; font-stretch: 125%; font-size: 26px; letter-spacing: -0.5px; line-height: 1; color: var(--white); text-decoration: none; }
+  .logo { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font); font-weight: 900; font-stretch: 125%; font-size: 26px; letter-spacing: -0.5px; line-height: 1; color: var(--white); text-decoration: none; }
   .search { position: relative; max-width: 440px; width: 100%; justify-self: center; }
   .search input {
     width: 100%; background: rgba(255,255,255,.07); border: 1px solid transparent; border-radius: 999px;
@@ -56,9 +56,9 @@
     border: 1px solid var(--g3); border-radius: 5px; padding: 1px 7px;
   }
   .nav { display: flex; gap: 4px; }
-  .nav a { color: var(--g4); text-decoration: none; font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; }
-  .nav a:hover { color: var(--white); }
-  .nav a[aria-current="page"] { background: var(--white); color: var(--black); }
+  .nav button { background: none; border: 0; cursor: pointer; color: var(--g4); text-decoration: none; font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 999px; }
+  .nav button:hover { color: var(--white); }
+  .nav button[aria-current="page"] { background: var(--white); color: var(--black); }
 
   /* ---------- buttons ---------- */
   .btn {
@@ -80,21 +80,24 @@
   .head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
   .head h2 { font-size: 24px; font-weight: 800; font-stretch: 110%; letter-spacing: -0.3px; }
   .head .meta { color: var(--g4); font-size: 14px; }
-  .head a { color: var(--g4); font-size: 14px; font-weight: 600; text-decoration: none; }
-  .head a:hover { color: var(--white); }
+  .head .link { background: none; border: 0; cursor: pointer; color: var(--g4); font-size: 14px; font-weight: 600; }
+  .head .link:hover { color: var(--white); }
 
   /* ---------- home ---------- */
-  .hero { padding: clamp(40px, 8vw, 104px) 0 0; }
-  .hero h1 { font-weight: 900; font-stretch: 125%; line-height: .8; letter-spacing: -0.045em; font-size: clamp(84px, 20vw, 290px); }
-  .hero p { margin-top: 22px; max-width: 36ch; color: var(--g4); font-size: clamp(17px, 1.6vw, 20px); }
-  .hero p b { color: var(--white); font-weight: 700; }
+  .fnav { position: absolute; right: clamp(20px, 3vw, 40px); top: clamp(20px, 3vw, 40px); display: flex; align-items: center; gap: 8px; z-index: 2; }
+  .fnav .arrow { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: var(--white); cursor: pointer; display: grid; place-items: center; }
+  .fnav .arrow:hover { background: var(--white); color: var(--black); }
+  .fnav .arrow svg { width: 18px; height: 18px; }
+  .dots { display: flex; gap: 6px; margin-top: 22px; }
+  .dots button { width: 28px; height: 4px; border-radius: 2px; border: 0; padding: 0; background: rgba(255,255,255,.25); cursor: pointer; }
+  .dots button[aria-current="true"] { background: var(--white); }
 
   .feature {
-    position: relative; margin-top: clamp(36px, 5vw, 64px); border-radius: 18px; overflow: hidden;
-    min-height: clamp(260px, 34vw, 440px); display: grid; grid-template-columns: 1.4fr 1fr; background: var(--g1);
+    position: relative; margin-top: 28px; border-radius: 18px; overflow: hidden;
+    min-height: clamp(300px, 38vw, 520px); display: grid; grid-template-columns: 1.4fr 1fr; background: var(--g1);
   }
   .feature .bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(40px) brightness(.45) saturate(1.2); transform: scale(1.1); }
-  .feature .shot { position: relative; margin: clamp(16px, 2.4vw, 28px); border-radius: 12px; overflow: hidden; background: var(--black); }
+  .feature .shot { cursor: pointer; border: 0; padding: 0; display: block; position: relative; margin: clamp(16px, 2.4vw, 28px); border-radius: 12px; overflow: hidden; background: var(--black); }
   .feature .shot img { width: 100%; height: 100%; object-fit: cover; }
   .feature .copy { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(20px, 3vw, 40px); padding-left: 0; }
   .feature .kicker { color: var(--g5); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
@@ -105,7 +108,7 @@
   .shelf { display: grid; gap: 22px 16px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
   .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--g3) transparent; scroll-snap-type: x proximity; }
   .row > * { scroll-snap-align: start; }
-  .tile { display: block; color: var(--white); text-decoration: none; }
+  .tile { display: block; width: 100%; color: var(--white); text-decoration: none; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; }
   .art {
     position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--g1);
     container-type: inline-size;
@@ -130,7 +133,7 @@
   .gp-top .bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(60px) brightness(.38) saturate(1.25); transform: scale(1.15); }
   .gp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, var(--black)); pointer-events: none; }
   .gp-top > * { position: relative; z-index: 1; }
-  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--g5); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .crumb { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--g5); font-weight: 600; font-size: 14px; text-decoration: none; }
   .crumb:hover { color: var(--white); }
   .gp-title { font-weight: 900; font-stretch: 78%; font-size: clamp(44px, 6.4vw, 96px); line-height: .9; letter-spacing: -0.015em; margin: 18px 0 28px; text-wrap: balance; max-width: 18ch; }
   .gp-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
@@ -145,7 +148,7 @@
   .gp-side .capsule .fallback { font-size: 11cqw; }
   .gp-side .btn.big { width: 100%; }
   .gp-side .sub { display: flex; gap: 8px; margin-top: 10px; }
-  .gp-side .sub .btn { flex: 1; padding: 10px 12px; font-size: 14px; }
+  .gp-side .sub .btn { flex: 1; width: 100%; padding: 10px 12px; font-size: 14px; }
   .facts { margin-top: 20px; display: grid; gap: 0; }
   .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; }
   .facts dt { color: var(--g4); }
@@ -168,6 +171,7 @@
   .pbar .right { display: flex; gap: 8px; justify-content: flex-end; }
   .pbar .btn { padding: 8px 16px; font-size: 14px; }
   .frame { flex: 1; width: 100%; border: 0; background: var(--black); }
+  .frame:fullscreen { width: 100vw; height: 100vh; }
 
   footer { padding: 40px var(--pad); color: var(--g4); font-size: 13px; border-top: 1px solid var(--g2); }
 
@@ -193,26 +197,24 @@
 <body>
 
 <header class="top">
-  <a class="logo" href="#">G4M3</a>
+  <button class="logo" id="logo" type="button">G4M3</button>
   <label class="search">
     <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games">
     <kbd>/</kbd>
   </label>
   <nav class="nav">
-    <a href="#" id="navHome">Home</a>
-    <a href="#games" id="navGames">Games</a>
+    <button type="button" id="navHome">Home</button>
+    <button type="button" id="navGames">Games</button>
   </nav>
 </header>
 
 <main>
   <!-- HOME -->
   <div id="home" hidden>
-    <div class="hero">
-      <h1>G4M3</h1>
-      <p><b id="heroCount">Your games</b>, all in one place. Pick one and play right in your browser.</p>
-    </div>
-
-    <div class="feature" id="feature"></div>
+    <section>
+      <div class="head"><h2>Featured</h2></div>
+      <div class="feature" id="feature" style="margin-top:0"></div>
+    </section>
 
     <section id="recentSec" hidden>
       <div class="head"><h2>Recently played</h2></div>
@@ -225,7 +227,7 @@
     </section>
 
     <section>
-      <div class="head"><h2>Try something new</h2><a href="#games">See all games</a></div>
+      <div class="head"><h2>Try something new</h2><button type="button" class="link" id="seeAll">See all games</button></div>
       <div class="shelf row" id="pickShelf"></div>
     </section>
   </div>
@@ -242,7 +244,7 @@
   <div id="gamePage" hidden></div>
 </main>
 
-<footer>Press <b>/</b> to search. Press <b>Esc</b> to leave a game.</footer>
+<footer>Press <b>/</b> to search. In a game, press <b>Esc</b> once to leave full screen and again to go back.</footer>
 
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="pbar">
@@ -398,7 +400,6 @@
   const byFile = Object.fromEntries(games.map(g => [g.file, g]));
   const gameUrl = g => `${DIR}/${encodeURIComponent(g.file)}`;
   const imgUrl = g => g.img ? `${THUMBS}/${encodeURIComponent(g.img)}.png` : "";
-  const pageHash = g => "#game/" + encodeURIComponent(g.file);
   let sizes = {};
 
   // file sizes, when GitHub answers (optional)
@@ -411,7 +412,7 @@
       const data = await res.json();
       if (Array.isArray(data)) data.forEach(f => { sizes[f.name] = f.size; });
       sessionStorage.setItem("g4m3_sizes", JSON.stringify(sizes));
-      if (location.hash.startsWith("#game/")) route();
+      if (view.page === "game") route();
     } catch (e) {}
   })();
 
@@ -470,15 +471,52 @@
 
   // ---------- tiles ----------
   function tile(g) {
-    return el("a", { class: "tile", href: pageHash(g), title: g.name },
+    return el("button", { type: "button", class: "tile", title: g.name, onclick: () => go({ page: "game", file: g.file }) },
       picture(g, "art"),
       el("div", { class: "cap", text: g.name }));
   }
 
   // ---------- home ----------
-  let picks = null, featured = null;
+  let picks = null, featuredList = null, fIndex = 0, fTimer = null;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function arrow(dir) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = dir < 0 ? '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+                          : '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    return s;
+  }
+  function renderFeature() {
+    const box = document.getElementById("feature");
+    const g = featuredList[fIndex];
+    if (!g) { box.hidden = true; return; }
+    const open = () => go({ page: "game", file: g.file });
+    const shot = el("button", { type: "button", class: "shot", "aria-label": "View " + g.name, onclick: open }, picture(g, "art-fill"));
+    shot.firstChild.style.cssText = "position:absolute;inset:0;container-type:inline-size";
+    box.replaceChildren(
+      el("div", { class: "bg", style: g.img ? `background-image:url("${imgUrl(g)}")` : "" }),
+      shot,
+      el("div", { class: "copy" },
+        el("h3", { text: g.name }),
+        el("div", { class: "actions" },
+          el("button", { class: "btn big", onclick: () => play(g) }, playIcon(), "Play"),
+          el("button", { class: "btn ghost", onclick: open }, "View game")),
+        el("div", { class: "dots" }, featuredList.map((x, i) =>
+          el("button", { type: "button", "aria-label": "Show " + x.name, "aria-current": String(i === fIndex), onclick: () => { fIndex = i; renderFeature(); restartTimer(); } })))),
+      el("div", { class: "fnav" },
+        el("button", { type: "button", class: "arrow", "aria-label": "Previous", onclick: () => step(-1) }, arrow(-1)),
+        el("button", { type: "button", class: "arrow", "aria-label": "Next", onclick: () => step(1) }, arrow(1))));
+  }
+  function step(d) { fIndex = (fIndex + d + featuredList.length) % featuredList.length; renderFeature(); restartTimer(); }
+  function restartTimer() {
+    clearInterval(fTimer);
+    if (reduceMotion) return;
+    fTimer = setInterval(() => {
+      if (view.page !== "home" || player.classList.contains("open") || document.getElementById("feature").matches(":hover")) return;
+      fIndex = (fIndex + 1) % featuredList.length; renderFeature();
+    }, 8000);
+  }
   function renderHome() {
-    document.getElementById("heroCount").textContent = games.length + " games";
     const recent = store.get("g4m3_recent", []).map(f => byFile[f]).filter(Boolean).slice(0, RECENT_MAX);
     document.getElementById("recentSec").hidden = !recent.length;
     document.getElementById("recentShelf").replaceChildren(...recent.map(tile));
@@ -487,27 +525,14 @@
     document.getElementById("favSec").hidden = !fav.length;
     document.getElementById("favShelf").replaceChildren(...fav.map(tile));
 
-    if (!featured) {
+    if (!featuredList) {
       const pool = shuffle(games.filter(g => g.img));
-      featured = pool[0] || games[0];
-      picks = pool.filter(g => g !== featured && !recent.includes(g)).slice(0, 12);
+      featuredList = pool.slice(0, 5);
+      picks = pool.slice(5).filter(g => !recent.includes(g)).slice(0, 12);
+      restartTimer();
     }
     document.getElementById("pickShelf").replaceChildren(...picks.map(tile));
-
-    const g = featured, box = document.getElementById("feature");
-    box.hidden = !g;
-    if (!g) return;
-    box.replaceChildren(
-      el("div", { class: "bg", style: g.img ? `background-image:url("${imgUrl(g)}")` : "" }),
-      el("a", { class: "shot", href: pageHash(g), "aria-label": g.name }, picture(g, "art-fill")),
-      el("div", { class: "copy" },
-        el("div", { class: "kicker", text: "Featured today" }),
-        el("h3", { text: g.name }),
-        el("div", { class: "actions" },
-          el("button", { class: "btn big", onclick: () => play(g) }, playIcon(), "Play"),
-          el("a", { class: "btn ghost", href: pageHash(g) }, "View game"))));
-    const shot = box.querySelector(".art-fill");
-    shot.style.cssText = "position:absolute;inset:0;container-type:inline-size";
+    renderFeature();
   }
 
   // ---------- all games ----------
@@ -545,7 +570,7 @@
     const page = document.getElementById("gamePage");
     if (!g) {
       page.replaceChildren(el("p", { class: "empty", text: "That game isn't on the site. It may have been renamed or removed." }),
-        el("a", { class: "btn", href: "#games" }, "See all games"));
+        el("button", { class: "btn", onclick: () => go({ page: "games" }) }, "See all games"));
       return;
     }
     document.title = g.name + " - G4M3";
@@ -561,12 +586,6 @@
       const on = f.includes(g.file);
       favBtn.setAttribute("aria-pressed", String(on));
       favBtn.textContent = on ? "In favorites" : "Add to favorites";
-    };
-    const shareBtn = el("button", { class: "btn ghost" }, "Copy link");
-    shareBtn.onclick = async () => {
-      try { await navigator.clipboard.writeText(location.href); shareBtn.textContent = "Link copied"; }
-      catch (e) { shareBtn.textContent = "Copy failed"; }
-      setTimeout(() => { shareBtn.textContent = "Copy link"; }, 1800);
     };
 
     const facts = [
@@ -603,14 +622,14 @@
     page.replaceChildren(...[
       el("div", { class: "gp-top" },
         el("div", { class: "bg", style: g.img ? `background-image:url("${imgUrl(g)}")` : "" }),
-        el("a", { class: "crumb", href: "#games" }, "All games"),
+        el("button", { type: "button", class: "crumb", onclick: () => go({ page: "games" }) }, "All games"),
         el("h1", { class: "gp-title", text: g.name }),
         el("div", { class: "gp-grid" },
           media,
           el("aside", { class: "gp-side" },
             capsule,
             el("button", { class: "btn big", onclick: () => play(g) }, playIcon(), s.plays ? "Keep playing" : "Play now"),
-            el("div", { class: "sub" }, favBtn, shareBtn),
+            el("div", { class: "sub" }, favBtn),
             el("dl", { class: "facts" }, facts.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }))))))),
       hasBody ? body : null,
       el("section", {},
@@ -644,10 +663,12 @@
     frame.src = gameUrl(g);
     player.classList.add("open");
     document.body.style.overflow = "hidden";
+    goFullscreen();
     frame.focus();
   }
   function closeGame() {
     logTime();
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
     frame.src = "about:blank";
     player.classList.remove("open");
     document.body.style.overflow = "";
@@ -656,38 +677,58 @@
   }
   document.getElementById("pBack").onclick = closeGame;
   document.getElementById("pRestart").onclick = () => { if (current) frame.src = gameUrl(current); };
-  document.getElementById("pFull").onclick = () => { (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame); };
+  function goFullscreen() {
+    try {
+      const fs = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      if (fs) { const p = fs.call(frame); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) {}
+  }
+  document.getElementById("pFull").onclick = goFullscreen;
   window.addEventListener("pagehide", logTime);
   document.addEventListener("visibilitychange", () => { if (document.hidden) logTime(); else if (current) startedAt = Date.now(); });
 
-  // ---------- routing ----------
+  // ---------- routing (the address bar never changes) ----------
+  let view = { page: "home" };
+  function go(v) {
+    view = v;
+    history.pushState(v, "", location.pathname + location.search);
+    route();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("popstate", e => {
+    if (player.classList.contains("open")) closeGame(true);
+    view = e.state && e.state.page ? e.state : { page: "home" };
+    route();
+  });
   function route() {
-    const h = location.hash;
-    const isGame = h.startsWith("#game/");
-    const isGames = h === "#games";
-    document.getElementById("home").hidden = isGame || isGames;
-    document.getElementById("gamesPage").hidden = !isGames;
-    document.getElementById("gamePage").hidden = !isGame;
-    document.getElementById("navHome").toggleAttribute("aria-current", !isGame && !isGames);
-    document.getElementById("navGames").toggleAttribute("aria-current", isGames);
-    document.querySelectorAll(".nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+    const p = view.page;
+    document.getElementById("home").hidden = p !== "home";
+    document.getElementById("gamesPage").hidden = p !== "games";
+    document.getElementById("gamePage").hidden = p !== "game";
+    const setNav = (id, on) => on ? document.getElementById(id).setAttribute("aria-current", "page") : document.getElementById(id).removeAttribute("aria-current");
+    setNav("navHome", p === "home");
+    setNav("navGames", p === "games");
     document.title = "G4M3";
-    if (isGame) renderGame(decodeURIComponent(h.slice(6)));
-    else if (isGames) renderGames();
+    if (p === "game") renderGame(view.file);
+    else if (p === "games") renderGames();
     else renderHome();
   }
-  window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+  document.getElementById("logo").onclick = () => go({ page: "home" });
+  document.getElementById("navHome").onclick = () => go({ page: "home" });
+  document.getElementById("navGames").onclick = () => go({ page: "games" });
+  document.getElementById("seeAll").onclick = () => go({ page: "games" });
 
-  q.addEventListener("input", () => { if (location.hash !== "#games") location.hash = "games"; else renderGames(); });
+  q.addEventListener("input", () => { if (view.page !== "games") go({ page: "games" }); else renderGames(); });
   document.addEventListener("keydown", e => {
     if (player.classList.contains("open")) {
       if (e.key === "Escape" && !document.fullscreenElement) closeGame();
       return;
     }
     if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (location.hash === "#games") renderGames(); }
+    if (e.key === "Escape" && document.activeElement === q) { q.value = ""; q.blur(); if (view.page === "games") renderGames(); }
   });
 
+  history.replaceState(view, "", location.pathname + location.search);
   route();
 </script>
 </body>
