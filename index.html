@@ -625,6 +625,45 @@
   .yt-chhead span { color: var(--yt-t2); font-size: 14px; display: block; margin-top: 8px; }
   .yt-more { display: flex; justify-content: center; margin-top: 32px; }
   .yt-empty { color: var(--yt-t2); padding: 40px 0; font-size: 15px; line-height: 1.6; }
+  .yt-main.shorts-mode { padding: 0; }
+  .yt-shorts { height: calc(100vh - 69px); height: calc(100dvh - 69px); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; }
+  .yt-shorts::-webkit-scrollbar { display: none; }
+  .yt-shorts > .short { margin-top: 0; }
+  .short { height: calc(100vh - 69px); height: calc(100dvh - 69px); scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 16px 0; }
+  .sbox { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: calc(100vw - 120px); border-radius: 12px; overflow: hidden; background: #000; flex-shrink: 0; }
+  .sbox img.poster, .sbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .sbox.playing img.poster { visibility: hidden; }
+  .sbox iframe { z-index: 1; }
+  .sbox .sinfo { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 18px; background: linear-gradient(transparent, rgba(0,0,0,.75)); pointer-events: none; z-index: 2; transition: opacity .3s; }
+  .sbox.playing .sinfo { opacity: 0; }
+  .sbox:hover .sinfo { opacity: 1; }
+  .sinfo b { display: block; font-size: 15px; font-weight: 500; }
+  .sinfo span { display: block; font-size: 14px; margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sacts { display: flex; flex-direction: column; gap: 16px; align-items: center; padding-bottom: 4px; }
+  .sact { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: #f1f1f1; cursor: pointer; font-size: 12px; font-weight: 500; }
+  .sact .c { width: 48px; height: 48px; border-radius: 50%; background: #272727; display: grid; place-items: center; }
+  .sact:hover .c { background: #3f3f3f; }
+  .sact .c svg { width: 24px; height: 24px; }
+  .sact.static { cursor: default; }
+  .sact.static:hover .c { background: #272727; }
+  .sact .av { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: #333; display: grid; place-items: center; font-weight: 500; font-size: 18px; }
+  .sact .av img { width: 100%; height: 100%; object-fit: cover; }
+  .snav { position: fixed; right: 28px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; z-index: 5; }
+  .snav button { width: 56px; height: 56px; border-radius: 50%; border: 0; background: #272727; color: #f1f1f1; cursor: pointer; display: grid; place-items: center; }
+  .snav button:hover { background: #3f3f3f; }
+  .snav button:disabled { opacity: .35; cursor: default; }
+  .snav svg { width: 24px; height: 24px; }
+  .short-end { min-height: 200px; display: grid; place-items: center; color: #aaa; }
+  @media (max-width: 720px) {
+    .yt-shorts, .short { height: calc(100vh - 121px); height: calc(100dvh - 121px); }
+    .short { padding: 0; position: relative; }
+    .sbox { height: 100%; width: 100%; max-width: none; aspect-ratio: auto; border-radius: 0; }
+    .sacts { position: absolute; right: 8px; bottom: 90px; z-index: 3; gap: 12px; }
+    .sact { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+    .sact .c, .sact .av { width: 44px; height: 44px; background: rgba(0,0,0,.45); }
+    .snav { display: none; }
+    .sbox .sinfo { padding-right: 70px; }
+  }
   @media (max-width: 1100px) {
     .yt-watch { grid-template-columns: minmax(0, 1fr); }
   }
@@ -2852,6 +2891,7 @@
     const icon = p => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = p; return s; };
     const I = {
       home: '<path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z" fill="currentColor"/>',
+      shorts: '<rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/>',
       fire: '<path d="M12 3c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.2 1.2-3.7 2.3-4.7.2 1.6 1 2.7 2 3.2C11 9.5 11 6.2 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
       music: '<path d="M10 17.5a2.5 2.5 0 1 1-2.5-2.5c.9 0 1.7.5 2.1 1.1V5l9-1.5v11a2.5 2.5 0 1 1-1.5-2.3V7.1L10 8.3z" fill="currentColor"/>',
       game: '<path d="M7 8h10a4 4 0 0 1 4 4l-.6 4.4a2 2 0 0 1-3.5 1L15 15H9l-1.9 2.4a2 2 0 0 1-3.5-1L3 12a4 4 0 0 1 4-4zM7.5 10.5v3M6 12h3M15.5 11.2h.01M17 13h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2895,6 +2935,7 @@
       return el("nav", { class: "yt-side", "aria-label": "YouTube sections" },
         el("div", { class: "grp" },
           item("Home", I.home, { kind: "home", cat: "" }, cur === ""),
+          item("Shorts", I.shorts, { kind: "shorts" }, page.kind === "shorts"),
           item("History", I.clock, { kind: "list", which: "hist" }, page.kind === "list" && page.which === "hist"),
           item("Saved", I.save, { kind: "list", which: "later" }, page.kind === "list" && page.which === "later")),
         el("div", { class: "grp" }, el("div", { class: "lbl", text: "Explore" }),
@@ -2917,6 +2958,8 @@
     }
     function render() {
       if (page.kind !== "watch") stopPlayer();
+      if (page.kind !== "shorts") clearShorts();
+      if (page.kind === "shorts") return renderShorts();
       if (page.kind === "search") return renderSearch();
       if (page.kind === "watch") return renderWatch();
       if (page.kind === "channel") return renderChannel();
@@ -2926,8 +2969,11 @@
 
     // ---- pages ----
     async function renderHome() {
-      const chips = el("div", { class: "yt-chips" }, CATS.map(([name, id]) => el("button", { type: "button", "aria-pressed": String(page.cat === id), text: name,
-        onclick: () => go({ kind: "home", cat: id }, false) })));
+      const chips = el("div", { class: "yt-chips" }, ...CATS.map(([name, id]) => el("button", { type: "button", "aria-pressed": String(page.cat === id), text: name,
+        onclick: () => go({ kind: "home", cat: id }, false) })),
+        el("button", { type: "button", text: "Shorts", onclick: () => go({ kind: "shorts" }) }),
+        el("button", { type: "button", text: "History", onclick: () => go({ kind: "list", which: "hist" }) }),
+        el("button", { type: "button", text: "Saved", onclick: () => go({ kind: "list", which: "later" }) }));
       const box = el("div", {}, skeletons(12));
       shell(masthead(), chips, box);
       const myPage = page;
@@ -3056,13 +3102,123 @@
       } catch (e) { if (page === myPage) box.replaceChildren(errorBox("Couldn't load this channel (" + e.message + ")", render)); }
     }
 
+    // ---- shorts: a vertical feed, one video per screen ----
+    let shorts = { list: [], token: "", loading: false, done: false, observer: null, active: -1 };
+    const secs = iso => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || "") || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
+    function clearShorts() {
+      if (shorts.observer) { shorts.observer.disconnect(); shorts.observer = null; }
+      document.querySelectorAll("#vdView .sbox iframe").forEach(f => f.remove());
+      shorts.active = -1;
+    }
+    async function fetchShorts() {
+      if (shorts.loading || shorts.done) return [];
+      shorts.loading = true;
+      try {
+        const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - 14);
+        const q = "search?part=snippet&type=video&videoDuration=short&maxResults=50&safeSearch=moderate&regionCode=US&relevanceLanguage=en&order=viewCount&publishedAfter=" + encodeURIComponent(d.toISOString()) + "&q=%23shorts" + (shorts.token ? "&pageToken=" + shorts.token : "");
+        const res = await api(q, 360);
+        shorts.token = res.nextPageToken || ""; if (!shorts.token) shorts.done = true;
+        const seen = new Set(shorts.list.map(v => v.id));
+        const vids = (await details((res.items || []).map(it => it.id.videoId).filter(Boolean))).filter(v => !seen.has(v.id) && secs(v.duration) > 0 && secs(v.duration) <= 180);
+        shorts.list.push(...vids);
+        return vids;
+      } finally { shorts.loading = false; }
+    }
+    function shortItem(v, i) {
+      const box = el("div", { class: "sbox" }, el("img", { class: "poster", src: v.thumb, alt: "" }),
+        el("div", { class: "sinfo" }, el("b", { text: "@" + v.channel.replace(/\s+/g, "") }), el("span", { text: v.title })));
+      const isSaved = () => store.get("g4m3_vd_later", []).some(x => x.id === v.id);
+      const save = el("button", { type: "button", class: "sact", "aria-label": "Save" });
+      const drawSave = () => save.replaceChildren(el("span", { class: "c" }, icon(isSaved() ? I.saved : I.save)), isSaved() ? "Saved" : "Save");
+      save.onclick = () => {
+        let l = store.get("g4m3_vd_later", []);
+        if (l.some(x => x.id === v.id)) l = l.filter(x => x.id !== v.id); else l.unshift({ ...v, desc: "" });
+        store.set("g4m3_vd_later", l.slice(0, 200)); drawSave();
+      };
+      drawSave();
+      const acts = el("div", { class: "sacts" },
+        el("div", { class: "sact static", "aria-label": "Likes" }, el("span", { class: "c" }, icon(I.like)), v.likes != null ? num(v.likes) : "Like"),
+        el("div", { class: "sact static", "aria-label": "Views" }, el("span", { class: "c" }, icon('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/>')), v.views != null ? num(v.views) : ""),
+        save,
+        el("button", { type: "button", class: "sact", "aria-label": "Open " + v.channel, onclick: () => go({ kind: "channel", id: v.channelId, name: v.channel }) }, avatarEl(v), ""));
+      return el("section", { class: "short", "data-i": String(i) }, box, acts);
+    }
+    function activate(i) {
+      if (shorts.active === i) return;
+      shorts.active = i;
+      document.querySelectorAll("#vdView .short").forEach(sec => {
+        const box = sec.querySelector(".sbox"), on = +sec.dataset.i === i;
+        const f = box.querySelector("iframe");
+        if (!on && f) { f.remove(); box.classList.remove("playing"); }
+        if (on && !f) {
+          const v = shorts.list[i];
+          box.prepend(el("iframe", { src: "https://www.youtube.com/embed/" + v.id + "?autoplay=1&loop=1&playlist=" + v.id + "&playsinline=1&rel=0&modestbranding=1&controls=1",
+            title: v.title, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" }));
+          box.classList.add("playing");
+          const h = store.get("g4m3_vd_hist", []).filter(x => x.id !== v.id);
+          h.unshift({ ...v, desc: "" }); store.set("g4m3_vd_hist", h.slice(0, 60));
+        }
+      });
+      const up = document.getElementById("shUp"), dn = document.getElementById("shDown");
+      if (up) up.disabled = i <= 0;
+      if (dn) dn.disabled = shorts.done && i >= shorts.list.length - 1;
+      if (i >= shorts.list.length - 4) more();
+    }
+    async function more() {
+      const feed = document.querySelector("#vdView .yt-shorts"); if (!feed) return;
+      try {
+        const start = shorts.list.length;
+        const vids = await fetchShorts();
+        if (!document.body.contains(feed)) return;
+        const end = feed.querySelector(".short-end");
+        vids.forEach((v, k) => { const node = shortItem(v, start + k); feed.insertBefore(node, end); shorts.observer && shorts.observer.observe(node); });
+        loadAvatars(vids);
+        if (shorts.done && end) end.textContent = "You've reached the end. Check back later for more.";
+      } catch (e) { const end = feed.querySelector(".short-end"); if (end) end.textContent = "Couldn't load more (" + e.message + ")."; }
+    }
+    function step(dir) {
+      const feed = document.querySelector("#vdView .yt-shorts"); if (!feed) return;
+      const target = feed.querySelector(`.short[data-i="${Math.max(0, shorts.active + dir)}"]`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    async function renderShorts() {
+      Music.pause();
+      const feed = el("div", { class: "yt-shorts", tabindex: "-1" }, el("div", { class: "short-end", text: "Loading Shorts..." }));
+      const nav = el("div", { class: "snav" },
+        el("button", { type: "button", id: "shUp", "aria-label": "Previous Short", onclick: () => step(-1) }, icon('<path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')),
+        el("button", { type: "button", id: "shDown", "aria-label": "Next Short", onclick: () => step(1) }, icon('<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')));
+      shell(feed, nav);
+      document.querySelector("#vdView .yt-main").classList.add("shorts-mode");
+      const myPage = page;
+      try {
+        if (!shorts.list.length) await fetchShorts();
+        if (page !== myPage) return;
+        if (!shorts.list.length) { feed.firstChild.textContent = "No Shorts found right now."; return; }
+        const end = el("div", { class: "short-end" });
+        feed.replaceChildren(...shorts.list.map((v, i) => shortItem(v, i)), end);
+        feed.scrollTop = 0;
+        loadAvatars(shorts.list);
+        shorts.active = -1;
+        shorts.observer = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting && en.intersectionRatio > 0.6) activate(+en.target.dataset.i); });
+        }, { root: feed, threshold: [0.6] });
+        feed.querySelectorAll(".short").forEach(n => shorts.observer.observe(n));
+        feed.focus({ preventScroll: true });
+      } catch (e) { if (page === myPage) feed.replaceChildren(el("div", { class: "short-end" }, errorBox("Couldn't load Shorts (" + e.message + ")", render))); }
+    }
+    document.addEventListener("keydown", e => {
+      if (view.page !== "videos" || page.kind !== "shorts" || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); step(-1); }
+    });
+
     function loadFont() {
       if (document.getElementById("ytFont")) return;
       document.head.append(Object.assign(document.createElement("link"), { id: "ytFont", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" }));
     }
     return {
       open() { if (!built) { built = true; loadFont(); } render(); },
-      leave() { stopPlayer(); }
+      leave() { stopPlayer(); clearShorts(); }
     };
   })();
 
