@@ -860,6 +860,13 @@
   .tv-ch[aria-current="true"] span { color: #555; }
   .tv-free { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
   .tv-screen .bx-hint { z-index: 2; }
+  .tv-src { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .tv-src .tv-site { height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--g1); color: var(--g5); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .tv-src .tv-site:hover { background: var(--g2); color: var(--white); }
+  .tv-src .tv-site[aria-current="true"] { background: var(--white); color: var(--black); }
+  .tv-src .tv-fs { margin-left: auto; box-shadow: inset 0 0 0 1.5px var(--g3); background: none; }
+  .tv-src .tv-fs svg { width: 16px; height: 16px; }
+  .tv-screen:fullscreen { border-radius: 0; border: 0; }
   .tv-free .tv-site { display: block; width: 100%; text-align: left; font: inherit; cursor: pointer; background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 16px; color: var(--white); }
   .tv-free .tv-site:hover { border-color: var(--g3); background: #161616; }
   .tv-free .tv-site[aria-current="true"] { background: var(--white); color: var(--black); border-color: var(--white); }
@@ -3997,10 +4004,6 @@
     const $ = id => document.getElementById(id);
     const FREE = [
       ["Pluto TV", "https://pluto.tv/live-tv", "Hundreds of free live channels and movies. No account needed."],
-      ["Tubi", "https://tubitv.com/", "Thousands of free movies and full TV series."],
-      ["Plex", "https://watch.plex.tv/live-tv", "Free live channels and on-demand movies."],
-      ["The Roku Channel", "https://therokuchannel.roku.com/", "Free movies, shows and live TV in the browser."],
-      ["Kanopy", "https://www.kanopy.com/", "Free movies with a library card."],
       ["PBS", "https://www.pbs.org/video/", "Free documentaries and shows from PBS."]
     ];
     let list = [], idx = 0, built = false, loading = false, site = null;
@@ -4038,24 +4041,22 @@
       const [name, url, desc] = FREE[i];
       site = i;
       Music.pause();
-      const hint = el("div", { class: "bx-hint", hidden: "" },
-        el("span", { text: "Blank screen? " + name + " doesn't allow being shown inside other sites." }),
-        el("button", { type: "button", class: "btn", text: "Open " + name, onclick: () => window.open(url, "_blank", "noopener") }),
-        el("button", { type: "button", class: "close", "aria-label": "Hide", text: "×", onclick: () => { hint.hidden = true; } }));
       $("tvScreen").replaceChildren(el("iframe", { src: url, title: name, referrerpolicy: "no-referrer",
         allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "",
-        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" }), hint);
-      setTimeout(() => { if (site === i && document.body.contains(hint)) hint.hidden = false; }, 4000);
+        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" }));
       $("tvTitle").textContent = name;
       $("tvBy").textContent = desc;
       document.querySelectorAll("#tvList .tv-ch").forEach(b => b.setAttribute("aria-current", "false"));
-      document.querySelectorAll("#tvFree .tv-site").forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
-      $("tvScreen").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelectorAll("#tvFree .tv-site:not(.tv-fs)").forEach((b, k) => b.setAttribute("aria-current", String(k === i + 1)));
+    }
+    function fullscreen() {
+      const scr = $("tvScreen");
+      try { const f = scr.requestFullscreen || scr.webkitRequestFullscreen; if (f) { const p = f.call(scr); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
     }
     function tune(i) {
       if (!list.length) return;
       site = null;
-      document.querySelectorAll("#tvFree .tv-site").forEach(b => b.setAttribute("aria-current", "false"));
+      document.querySelectorAll("#tvFree .tv-site:not(.tv-fs)").forEach(b => b.setAttribute("aria-current", String(!!b.dataset.live)));
       idx = (i + list.length) % list.length;
       const ch = list[idx];
       Music.pause();
@@ -4096,6 +4097,10 @@
       if (built) return; built = true;
       $("tvPage").replaceChildren(el("div", { class: "tv-wrap" },
         el("div", { class: "tv-head" }, el("div", {}, el("h1", { class: "gx-title", text: "TV" }), el("div", { class: "gx-sub", text: "Live channels and free movie services, all on this page." }))),
+        el("div", { class: "tv-src", id: "tvFree", role: "group", "aria-label": "What to watch" },
+          el("button", { type: "button", class: "tv-site", "data-live": "1", "aria-current": "true", onclick: () => { if (site != null || !document.querySelector("#tvScreen iframe")) tune(idx); } }, "Live channels"),
+          ...FREE.map(([n], k) => el("button", { type: "button", class: "tv-site", "aria-current": "false", onclick: () => { showSite(k); fullscreen(); } }, n)),
+          el("button", { type: "button", class: "tv-site tv-fs", onclick: () => fullscreen() }, svgOf('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), "Full screen")),
         el("div", { class: "tv-grid" },
           el("div", {},
             el("div", { class: "tv-screen", id: "tvScreen" }),
@@ -4104,10 +4109,7 @@
               el("div", { class: "tv-ctl" },
                 el("button", { type: "button", class: "btn ghost", text: "Channel down", onclick: () => tune(idx - 1) }),
                 el("button", { type: "button", class: "btn", text: "Channel up", onclick: () => tune(idx + 1) })))),
-          el("div", { class: "tv-guide" }, el("h3", { text: "Channel guide" }), el("div", { class: "tv-list", id: "tvList" }))),
-        el("section", { class: "mu-sec" }, el("div", { class: "head" }, el("h2", { text: "Free movies and shows" })),
-          el("div", { class: "mu-sub", text: "Free, legal services. They open on the TV screen above." }),
-          el("div", { class: "tv-free", id: "tvFree" }, FREE.map(([n, u, d], k) => el("button", { type: "button", class: "tv-site", "aria-current": "false", onclick: () => showSite(k) }, el("b", { text: n }), el("span", { text: d })))))));
+          el("div", { class: "tv-guide" }, el("h3", { text: "Channel guide" }), el("div", { class: "tv-list", id: "tvList" })))));
       document.addEventListener("keydown", e => {
         if (view.page !== "tv" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
         if (e.key === "PageUp" || e.key === "ArrowUp" && e.shiftKey) { e.preventDefault(); tune(idx + 1); }
