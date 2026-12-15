@@ -860,11 +860,15 @@
   .tv-ch[aria-current="true"] span { color: #555; }
   .tv-free { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
   .tv-screen .bx-hint { z-index: 2; }
-  .tv-src { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .tv-src { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .tv-lbl { color: var(--g4); font-size: 13px; font-weight: 700; margin-top: 18px; }
+  .tv-src .tv-paid { text-decoration: none; background: none; box-shadow: inset 0 0 0 1.5px var(--g2); }
+  .tv-src .tv-paid:hover { box-shadow: inset 0 0 0 1.5px var(--g3); }
+  .tv-src .tv-paid svg { width: 14px; height: 14px; opacity: .6; }
   .tv-src .tv-site { height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--g1); color: var(--g5); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
   .tv-src .tv-site:hover { background: var(--g2); color: var(--white); }
   .tv-src .tv-site[aria-current="true"] { background: var(--white); color: var(--black); }
-  .tv-src .tv-fs { margin-left: auto; box-shadow: inset 0 0 0 1.5px var(--g3); background: none; }
+  .tv-src .tv-fs { order: -1; margin-right: 8px; box-shadow: inset 0 0 0 1.5px var(--g3); background: none; }
   .tv-src .tv-fs svg { width: 16px; height: 16px; }
   .tv-screen:fullscreen { border-radius: 0; border: 0; }
   .tv-free .tv-site { display: block; width: 100%; text-align: left; font: inherit; cursor: pointer; background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 16px; color: var(--white); }
@@ -4002,9 +4006,42 @@
   // YouTube's own player. Uses YOUTUBE_KEY; each channel list is cached.
   const TV = (() => {
     const $ = id => document.getElementById(id);
+    // Free services. "ok" ones are known to load on this page, "out" ones
+    // refuse to and open in a new tab; the rest are tried on the screen, with
+    // a button to open them normally if they won't load.
     const FREE = [
-      ["Pluto TV", "https://pluto.tv/live-tv", "Hundreds of free live channels and movies. No account needed."],
-      ["PBS", "https://www.pbs.org/video/", "Free documentaries and shows from PBS."]
+      ["Pluto TV", "https://pluto.tv/live-tv", "Hundreds of free live channels and movies. No account needed.", "ok"],
+      ["PBS", "https://www.pbs.org/video/", "Free documentaries and shows from PBS.", "ok"],
+      ["Xumo Play", "https://play.xumo.com/", "Free live channels and on-demand movies."],
+      ["Sling Freestream", "https://watch.sling.com/1/browse/freestream", "Free live channels and movies from Sling."],
+      ["Fawesome", "https://fawesome.tv/", "Free movies and TV shows."],
+      ["FilmRise", "https://www.filmrise.com/", "Free movies and classic TV series."],
+      ["Shout! Factory TV", "https://www.shoutfactorytv.com/", "Free cult movies, classic TV and anime."],
+      ["Haystack News", "https://www.haystack.tv/", "Free local and world news."],
+      ["NASA+", "https://plus.nasa.gov/", "Free NASA shows, documentaries and live launches."],
+      ["Internet Archive", "https://archive.org/details/feature_films", "Thousands of old public domain movies."],
+      ["Tubi", "https://tubitv.com/", "Free movies and full TV series.", "out"],
+      ["Plex", "https://watch.plex.tv/live-tv", "Free live channels and on-demand movies.", "out"],
+      ["The Roku Channel", "https://therokuchannel.roku.com/", "Free movies, shows and live TV.", "out"],
+      ["Kanopy", "https://www.kanopy.com/", "Free movies with a library card.", "out"]
+    ];
+    // Paid services. They don't allow being shown inside other sites, so
+    // they open in a new tab where you sign in with your own account.
+    const PAID = [
+      ["Netflix", "https://www.netflix.com/"],
+      ["Disney+", "https://www.disneyplus.com/"],
+      ["HBO Max", "https://play.hbomax.com/"],
+      ["Prime Video", "https://www.primevideo.com/"],
+      ["Hulu", "https://www.hulu.com/"],
+      ["Peacock", "https://www.peacocktv.com/"],
+      ["Paramount+", "https://www.paramountplus.com/"],
+      ["Apple TV", "https://tv.apple.com/"],
+      ["YouTube TV", "https://tv.youtube.com/"],
+      ["Crunchyroll", "https://www.crunchyroll.com/"],
+      ["Sling TV", "https://watch.sling.com/"],
+      ["Fubo", "https://www.fubo.tv/"],
+      ["Philo", "https://www.philo.com/"],
+      ["DirecTV Stream", "https://stream.directv.com/"]
     ];
     let list = [], idx = 0, built = false, loading = false, site = null;
 
@@ -4038,16 +4075,26 @@
     }
 
     function showSite(i) {
-      const [name, url, desc] = FREE[i];
+      const [name, url, desc, sure] = FREE[i];
       site = i;
       Music.pause();
-      $("tvScreen").replaceChildren(el("iframe", { src: url, title: name, referrerpolicy: "no-referrer",
+      const kids = [el("iframe", { src: url, title: name, referrerpolicy: "no-referrer",
         allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "",
-        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" }));
+        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" })];
+      if (!sure) {
+        const hint = el("div", { class: "bx-hint", hidden: "" },
+          el("span", { text: "Blank? " + name + " may not allow being shown here." }),
+          el("button", { type: "button", class: "btn", text: "Open " + name, onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); window.open(url, "_blank", "noopener"); } }),
+          el("button", { type: "button", class: "close", "aria-label": "Hide", text: "×", onclick: () => { hint.hidden = true; } }));
+        kids.push(hint);
+        setTimeout(() => { if (site === i && document.body.contains(hint)) hint.hidden = false; }, 5000);
+      }
+      $("tvScreen").replaceChildren(...kids);
       $("tvTitle").textContent = name;
       $("tvBy").textContent = desc;
       document.querySelectorAll("#tvList .tv-ch").forEach(b => b.setAttribute("aria-current", "false"));
-      document.querySelectorAll("#tvFree .tv-site:not(.tv-fs)").forEach((b, k) => b.setAttribute("aria-current", String(k === i + 1)));
+      document.querySelectorAll("#tvFree .tv-site[data-k]").forEach(b => b.setAttribute("aria-current", String(+b.dataset.k === i)));
+      document.querySelector('#tvFree .tv-site[data-live]').setAttribute("aria-current", "false");
     }
     function fullscreen() {
       const scr = $("tvScreen");
@@ -4056,7 +4103,8 @@
     function tune(i) {
       if (!list.length) return;
       site = null;
-      document.querySelectorAll("#tvFree .tv-site:not(.tv-fs)").forEach(b => b.setAttribute("aria-current", String(!!b.dataset.live)));
+      document.querySelectorAll("#tvFree .tv-site[data-k]").forEach(b => b.setAttribute("aria-current", "false"));
+      const lb = document.querySelector('#tvFree .tv-site[data-live]'); if (lb) lb.setAttribute("aria-current", "true");
       idx = (i + list.length) % list.length;
       const ch = list[idx];
       Music.pause();
@@ -4097,10 +4145,19 @@
       if (built) return; built = true;
       $("tvPage").replaceChildren(el("div", { class: "tv-wrap" },
         el("div", { class: "tv-head" }, el("div", {}, el("h1", { class: "gx-title", text: "TV" }), el("div", { class: "gx-sub", text: "Live channels and free movie services, all on this page." }))),
-        el("div", { class: "tv-src", id: "tvFree", role: "group", "aria-label": "What to watch" },
-          el("button", { type: "button", class: "tv-site", "data-live": "1", "aria-current": "true", onclick: () => { if (site != null || !document.querySelector("#tvScreen iframe")) tune(idx); } }, "Live channels"),
-          ...FREE.map(([n], k) => el("button", { type: "button", class: "tv-site", "aria-current": "false", onclick: () => { showSite(k); fullscreen(); } }, n)),
-          el("button", { type: "button", class: "tv-site tv-fs", onclick: () => fullscreen() }, svgOf('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), "Full screen")),
+        el("div", { id: "tvFree" },
+          el("div", { class: "tv-lbl", text: "Free" }),
+          el("div", { class: "tv-src", role: "group", "aria-label": "Free to watch" },
+            el("button", { type: "button", class: "tv-site", "data-live": "1", "aria-current": "true", onclick: () => { if (site != null || !document.querySelector("#tvScreen iframe")) tune(idx); } }, "Live channels"),
+            ...FREE.map(([n, u, d, mode], k) => mode === "out"
+              ? el("a", { class: "tv-site tv-paid", href: u, target: "_blank", rel: "noopener", title: n + " doesn't allow being shown here, so it opens in a new tab" }, n,
+                  svgOf('<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'))
+              : el("button", { type: "button", class: "tv-site", "data-k": String(k), "aria-current": "false", onclick: () => { showSite(k); fullscreen(); } }, n)),
+            el("button", { type: "button", class: "tv-site tv-fs", onclick: () => fullscreen() }, svgOf('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), "Full screen")),
+          el("div", { class: "tv-lbl", text: "Your subscriptions: opens in a new tab, sign in with your account" }),
+          el("div", { class: "tv-src", role: "group", "aria-label": "Paid services" },
+            ...PAID.map(([n, u]) => el("a", { class: "tv-site tv-paid", href: u, target: "_blank", rel: "noopener", title: "Open " + n + " in a new tab" }, n,
+              svgOf('<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'))))),
         el("div", { class: "tv-grid" },
           el("div", {},
             el("div", { class: "tv-screen", id: "tvScreen" }),
