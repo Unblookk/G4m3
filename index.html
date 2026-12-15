@@ -871,6 +871,18 @@
   .tv-src .tv-fs { order: -1; margin-right: 8px; box-shadow: inset 0 0 0 1.5px var(--g3); background: none; }
   .tv-src .tv-fs svg { width: 16px; height: 16px; }
   .tv-screen:fullscreen { border-radius: 0; border: 0; }
+  #tvMovieSec { scroll-margin-top: 90px; }
+  #tvMovieSec .gx-search { margin-bottom: 4px; }
+  .mv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 14px; margin-top: 18px; }
+  .mv { display: block; align-self: start; width: 100%; background: none; border: 0; padding: 0; color: var(--white); text-align: left; cursor: pointer; font: inherit; }
+  .mv-th { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--g1); border: 1px solid var(--g2); }
+  .mv-th img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+  .mv:hover .mv-th img, .mv:focus-visible .mv-th img { transform: scale(1.04); }
+  .mv.on .mv-th { outline: 3px solid var(--white); outline-offset: 2px; }
+  .mv b { display: block; font-size: 14px; margin-top: 8px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mv span { display: block; font-size: 12px; color: var(--g4); margin-top: 2px; }
+  .mv-skel { aspect-ratio: 2 / 3; border-radius: 10px; background: linear-gradient(90deg, var(--g1) 25%, #181818 50%, var(--g1) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @media (max-width: 720px) { .mv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } }
   .tv-free .tv-site { display: block; width: 100%; text-align: left; font: inherit; cursor: pointer; background: var(--g1); border: 1px solid var(--g2); border-radius: 14px; padding: 16px; color: var(--white); }
   .tv-free .tv-site:hover { border-color: var(--g3); background: #161616; }
   .tv-free .tv-site[aria-current="true"] { background: var(--white); color: var(--black); border-color: var(--white); }
@@ -4012,14 +4024,13 @@
     const FREE = [
       ["Pluto TV", "https://pluto.tv/live-tv", "Hundreds of free live channels and movies. No account needed.", "ok"],
       ["PBS", "https://www.pbs.org/video/", "Free documentaries and shows from PBS.", "ok"],
-      ["Xumo Play", "https://play.xumo.com/", "Free live channels and on-demand movies."],
+      ["Xumo Play", "https://play.xumo.com/", "Free live channels and on-demand movies.", "out"],
       ["Sling Freestream", "https://watch.sling.com/1/browse/freestream", "Free live channels and movies from Sling."],
-      ["Fawesome", "https://fawesome.tv/", "Free movies and TV shows."],
+      ["Fawesome", "https://fawesome.tv/", "Free movies and TV shows.", "out"],
       ["FilmRise", "https://www.filmrise.com/", "Free movies and classic TV series."],
       ["Shout! Factory TV", "https://www.shoutfactorytv.com/", "Free cult movies, classic TV and anime."],
       ["Haystack News", "https://www.haystack.tv/", "Free local and world news."],
       ["NASA+", "https://plus.nasa.gov/", "Free NASA shows, documentaries and live launches."],
-      ["Internet Archive", "https://archive.org/details/feature_films", "Thousands of old public domain movies."],
       ["Tubi", "https://tubitv.com/", "Free movies and full TV series.", "out"],
       ["Plex", "https://watch.plex.tv/live-tv", "Free live channels and on-demand movies.", "out"],
       ["The Roku Channel", "https://therokuchannel.roku.com/", "Free movies, shows and live TV.", "out"],
@@ -4093,6 +4104,7 @@
       $("tvTitle").textContent = name;
       $("tvBy").textContent = desc;
       document.querySelectorAll("#tvList .tv-ch").forEach(b => b.setAttribute("aria-current", "false"));
+      document.querySelectorAll("#tvMovies .mv.on").forEach(b => b.classList.remove("on"));
       document.querySelectorAll("#tvFree .tv-site[data-k]").forEach(b => b.setAttribute("aria-current", String(+b.dataset.k === i)));
       document.querySelector('#tvFree .tv-site[data-live]').setAttribute("aria-current", "false");
     }
@@ -4105,6 +4117,7 @@
       site = null;
       document.querySelectorAll("#tvFree .tv-site[data-k]").forEach(b => b.setAttribute("aria-current", "false"));
       const lb = document.querySelector('#tvFree .tv-site[data-live]'); if (lb) lb.setAttribute("aria-current", "true");
+      document.querySelectorAll("#tvMovies .mv.on").forEach(b => b.classList.remove("on"));
       idx = (i + list.length) % list.length;
       const ch = list[idx];
       Music.pause();
@@ -4117,6 +4130,80 @@
       if (cur) cur.scrollIntoView({ block: "nearest" });
     }
     function off() { const s = $("tvScreen"); if (s && s.querySelector("iframe")) s.replaceChildren(el("div", { class: "idle", text: "Pick a channel to start watching." })); }
+
+    // ---- free movies that play right on the page (Internet Archive, public domain) ----
+    const MOVIE_SETS = [["Popular", "feature_films"], ["Film noir", "film_noir"], ["Sci-fi and horror", "SciFi_Horror"], ["Comedy", "Comedy_Films"], ["Silent films", "silent_films"], ["Cartoons", "animationandcartoons"], ["Classic TV", "classic_tv"]];
+    let mvSet = "feature_films", mvQuery = "", mvPage = 1, mvBusy = false;
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cb = "__ia" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const sc = document.createElement("script");
+        const done = () => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+        const t = setTimeout(() => { done(); reject(new Error("took too long")); }, 12000);
+        window[cb] = d => { done(); resolve(d); };
+        sc.onerror = () => { done(); reject(new Error("couldn't reach the Internet Archive")); };
+        sc.src = url + "&callback=" + cb;
+        document.head.append(sc);
+      });
+    }
+    async function fetchMovies(page) {
+      const q = `collection:(${mvSet}) AND mediatype:(movies)` + (mvQuery ? ` AND title:(${mvQuery.replace(/[^\w\s'-]/g, " ")})` : "");
+      const url = "https://archive.org/advancedsearch.php?q=" + encodeURIComponent(q) +
+        "&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&sort[]=downloads+desc&rows=36&page=" + page + "&output=json";
+      const d = await jsonp(url);
+      const docs = (d.response && d.response.docs) || [];
+      return { total: d.response ? d.response.numFound : 0, movies: docs.map(x => ({ id: x.identifier, title: Array.isArray(x.title) ? x.title[0] : (x.title || x.identifier), year: x.year || "", desc: Array.isArray(x.description) ? x.description[0] : (x.description || "") })) };
+    }
+    function playMovie(m) {
+      site = "movie";
+      Music.pause();
+      $("tvScreen").replaceChildren(el("iframe", { src: "https://archive.org/embed/" + encodeURIComponent(m.id) + "?autoplay=1", title: m.title,
+        allow: "autoplay; fullscreen", allowfullscreen: "", referrerpolicy: "no-referrer" }));
+      $("tvTitle").textContent = m.title + (m.year ? " (" + m.year + ")" : "");
+      $("tvBy").textContent = String(m.desc || "Free public domain movie from the Internet Archive.").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+      document.querySelectorAll("#tvList .tv-ch").forEach(b => b.setAttribute("aria-current", "false"));
+      document.querySelectorAll("#tvFree .tv-site[data-k], #tvFree .tv-site[data-live]").forEach(b => b.setAttribute("aria-current", "false"));
+      document.querySelectorAll("#tvMovies .mv").forEach(b => b.classList.toggle("on", b.dataset.id === m.id));
+      fullscreen();
+    }
+    function movieCard(m) {
+      return el("button", { type: "button", class: "mv", "data-id": m.id, title: m.title, onclick: () => playMovie(m) },
+        el("div", { class: "mv-th" }, el("img", { src: "https://archive.org/services/img/" + encodeURIComponent(m.id), alt: "", loading: "lazy" })),
+        el("b", { text: m.title }), el("span", { text: m.year ? String(m.year).slice(0, 4) : "" }));
+    }
+    async function renderMovies(more) {
+      const box = $("tvMovies"), moreBtn = $("tvMore");
+      if (mvBusy) return; mvBusy = true;
+      if (!more) { mvPage = 1; box.replaceChildren(...Array.from({ length: 12 }, () => el("div", { class: "mv-skel" }))); moreBtn.hidden = true; }
+      else { mvPage++; moreBtn.textContent = "Loading..."; moreBtn.disabled = true; }
+      const mySet = mvSet, myQ = mvQuery;
+      try {
+        const r = await fetchMovies(mvPage);
+        if (mySet !== mvSet || myQ !== mvQuery) return;
+        const cards = r.movies.map(movieCard);
+        if (!more) box.replaceChildren(...(cards.length ? cards : [el("p", { class: "empty", style: "grid-column:1/-1", text: mvQuery ? `No movies found for "${mvQuery}".` : "No movies found." })]));
+        else box.append(...cards);
+        $("tvCount").textContent = r.total ? r.total.toLocaleString() + " movies" : "";
+        moreBtn.hidden = mvPage * 36 >= r.total; moreBtn.disabled = false; moreBtn.textContent = "More movies";
+      } catch (e) {
+        if (!more) box.replaceChildren(el("p", { class: "empty", style: "grid-column:1/-1", text: "Couldn't load movies (" + e.message + ")." }));
+        else { mvPage--; moreBtn.disabled = false; moreBtn.textContent = "Try again"; }
+      } finally { mvBusy = false; }
+    }
+    function moviesSection() {
+      const q = el("input", { type: "search", placeholder: "Search movies", "aria-label": "Search movies", autocomplete: "off" });
+      let deb = null;
+      q.oninput = () => { clearTimeout(deb); deb = setTimeout(() => { mvQuery = q.value.trim(); renderMovies(false); }, 450); };
+      const chips = el("div", { class: "sb-cats", role: "group", "aria-label": "Movie types" }, MOVIE_SETS.map(([n, id]) => el("button", { type: "button", "aria-pressed": String(id === mvSet), text: n,
+        onclick: ev => { mvSet = id; chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === ev.currentTarget))); renderMovies(false); } })));
+      return el("section", { class: "mu-sec", id: "tvMovieSec" },
+        el("div", { class: "head" }, el("h2", { text: "Movies" }), el("span", { class: "meta", id: "tvCount" })),
+        el("div", { class: "mu-sub", text: "Full-length classic movies that are free to watch, from the Internet Archive. They play on the TV screen." }),
+        el("label", { class: "gx-search", style: "display:block;max-width:420px" }, svgOf('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'), q),
+        chips,
+        el("div", { class: "mv-grid", id: "tvMovies" }),
+        el("div", { class: "yt-more" }, el("button", { type: "button", class: "btn ghost", id: "tvMore", hidden: "", text: "More movies", onclick: () => renderMovies(true) })));
+    }
 
     async function renderGuide() {
       const box = $("tvList");
@@ -4149,6 +4236,7 @@
           el("div", { class: "tv-lbl", text: "Free" }),
           el("div", { class: "tv-src", role: "group", "aria-label": "Free to watch" },
             el("button", { type: "button", class: "tv-site", "data-live": "1", "aria-current": "true", onclick: () => { if (site != null || !document.querySelector("#tvScreen iframe")) tune(idx); } }, "Live channels"),
+            el("button", { type: "button", class: "tv-site", onclick: () => $("tvMovieSec").scrollIntoView({ behavior: "smooth", block: "start" }) }, "Movies"),
             ...FREE.map(([n, u, d, mode], k) => mode === "out"
               ? el("a", { class: "tv-site tv-paid", href: u, target: "_blank", rel: "noopener", title: n + " doesn't allow being shown here, so it opens in a new tab" }, n,
                   svgOf('<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'))
@@ -4166,7 +4254,9 @@
               el("div", { class: "tv-ctl" },
                 el("button", { type: "button", class: "btn ghost", text: "Channel down", onclick: () => tune(idx - 1) }),
                 el("button", { type: "button", class: "btn", text: "Channel up", onclick: () => tune(idx + 1) })))),
-          el("div", { class: "tv-guide" }, el("h3", { text: "Channel guide" }), el("div", { class: "tv-list", id: "tvList" })))));
+          el("div", { class: "tv-guide" }, el("h3", { text: "Channel guide" }), el("div", { class: "tv-list", id: "tvList" }))),
+        moviesSection()));
+      renderMovies(false);
       document.addEventListener("keydown", e => {
         if (view.page !== "tv" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
         if (e.key === "PageUp" || e.key === "ArrowUp" && e.shiftKey) { e.preventDefault(); tune(idx + 1); }
@@ -4174,7 +4264,7 @@
       });
     }
     return {
-      open() { build(); if (!list.length && !loading) renderGuide(); else if (site != null) showSite(site); else if (list.length) tune(idx); },
+      open() { build(); if (!list.length && !loading) renderGuide(); else if (typeof site === "number") showSite(site); else if (site == null && list.length) tune(idx); },
       leave() { off(); }
     };
   })();
